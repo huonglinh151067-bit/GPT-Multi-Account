@@ -1,0 +1,16 @@
+# Only publish the reviewed source, tests and artwork.
+*
+!/.gitignore
+!/README.md
+!/PRIVACY.md
+!/build.cmd
+!/src/
+!/src/Profiles.cs
+!/src/Desk.cs
+!/src/Usage.cs
+!/src/logo.ico
+!/tests/
+!/tests/Checks.cs
+!/docs/
+!/docs/dashboard.png
+!/docs/appearance.png

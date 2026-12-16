@@ -1,0 +1,30 @@
+@echo off
+setlocal
+cd /d "%~dp0" || exit /b 1
+set "FX=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319"
+if not exist "%FX%\csc.exe" (
+  echo Missing x64 .NET Framework compiler.
+  exit /b 1
+)
+if not exist "build" mkdir "build"
+set "output=build\GPTLinkDesk.exe"
+set "additional="
+set "flags=/target:winexe /main:LinkDesk.Desk /win32icon:src\logo.ico"
+if /i "%~1"=="test" (
+  set "output=build\Checks.exe"
+    set "additional=tests\Checks.cs"
+  set "flags=/target:exe /main:Checks"
+)
+if exist "%output%" (
+  echo Output already exists. Move the old build aside before rebuilding.
+  exit /b 1
+)
+"%FX%\csc.exe" /nologo /codepage:65001 /optimize+ /debug- /r:System.Web.Extensions.dll /r:System.Xaml.dll /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" %flags% /out:"%output%" src\Profiles.cs src\Usage.cs src\Desk.cs %additional%
+if errorlevel 1 exit /b 1
+if /i "%~1"=="test" (
+  "build\Checks.exe"
+  if errorlevel 1 exit /b 1
+)
+echo Built %output%
+exit /b 0
+
