@@ -17,10 +17,10 @@ using Path=System.IO.Path;
 using Shape=System.Windows.Shapes.Path;
 using System.Reflection;
 [assembly:AssemblyTitle("GPT多账号联动")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("2.0.0.0")]
 
 namespace LinkDesk {
-    public class Desk : Window {
+    public partial class Desk : Window {
         const string Brand="GPT多账号联动";
         readonly string[][] colors={
             new[]{"冰川","#82EBFA","#7088FF","#BB92FF"},
@@ -103,7 +103,7 @@ namespace LinkDesk {
         }
         void Save(){if(!demo)cfg.Save(file);}
         void Tell(string msg){if(notice!=null){notice.Text=msg;notice.ToolTip=msg;}}
-        void SetPage(int n){page=n;small=false;Draw();}
+        void SetPage(int n){if(n!=3){custom=null;project=null;}page=n;small=false;Draw();}
         void Drag(object sender,MouseButtonEventArgs e){
             if(e.LeftButton==MouseButtonState.Pressed && !e.Handled) DragMove();
         }
@@ -124,7 +124,7 @@ namespace LinkDesk {
             DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
             var brand=Put(header,Stack());brand.HorizontalAlignment=HorizontalAlignment.Left;brand.VerticalAlignment=VerticalAlignment.Center;
             Put(brand,Text(Brand,23,ink,true));
-            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    本地工作台",12,dim)).Margin=M(1,5);
+            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    本地工作台    2.0",12,dim)).Margin=M(1,5);
             var wave=Put(header,Wave(258,64,true));wave.Margin=M(0,0,36);
             var actions=Right(header,Stack(true));
             Put(actions,Btn(cfg.Pin?"已置顶":"置顶",()=>{cfg.Pin=!cfg.Pin;Save();Draw();},"保持窗口在前",B(cfg.Pin?wash:baseColor))).Width=60;
@@ -139,12 +139,13 @@ namespace LinkDesk {
             var scroll=new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
             body.Children.Add(scroll);
             var panel=Stack();scroll.Content=panel;
-            if(page==0) Board(panel);else if(page==1) Appearance(panel);else Form(panel);
+            if(page==0) Board(panel);else if(page==1) Appearance(panel);else if(page==3)Hub(panel);else Form(panel);
         }
         Border Rail(){
             var dock=new DockPanel();
             var box=Box(dock,B(baseColor),24,5,edge);box.Height=48;
             var ctl=Stack(true);DockPanel.SetDock(ctl,Dock.Right);dock.Children.Add(ctl);
+            if(!small)Put(ctl,Pill("资料同步",()=>SetPage(3),page==3,88));
             Put(ctl,Pill(small?"展开":"额度",()=>SetPage(0),false,62)).Margin=M(4,0,5);
             var visual=Stack(true);
             Put(visual,Wave(42,23,true));Put(visual,Text("外观",12,"#EBF2FF",true)).Margin=M(6);
@@ -203,6 +204,11 @@ namespace LinkDesk {
                 var status=Put(stack,new Grid());
                 string stamp=u==null?(cfg.ReadUsage?"暂无本机快照":"额度未开启"):"快照  "+u.Time.LocalDateTime.ToString("MM/dd  HH:mm");
                 Put(status,Text(stamp,11,dim));
+                string workspace=demo?null:Stored(item.Id);
+                if(workspace!=null){
+                    var shortcut=Put(status,Btn(Text("复制路径",11,accent),()=>{Clipboard.SetText(workspace);Tell("已复制工作区路径，可在客户端打开同一目录。");},workspace,B(tile),16));
+                    shortcut.Width=62;shortcut.Margin=M(52);
+                }
                 bool active=demo?chosen:Client.Existing(item.Id)!=null;
                 Right(status,Text(active?"●  运行中":"○  未跟踪",11,active?(cfg.Dark?"#77EDCF":"#167562"):dim));
             }
@@ -325,17 +331,18 @@ namespace LinkDesk {
             }
         }
         public Desk(bool preview){
-            demo=preview;if(demo)Mock();else cfg=Settings.Load(file);
+            demo=preview;if(demo){Mock();chosen=Materials.Memory|Materials.Preferences;}else cfg=Settings.Load(file);
             palette=cfg.Theme;
             WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;AllowsTransparency=true;
             Background=Brushes.Transparent;WindowStartupLocation=WindowStartupLocation.CenterScreen;
             Title=Brand;FontFamily=new FontFamily("Microsoft YaHei UI");FontSize=13;UseLayoutRounding=true;
             TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
+            Closing+=(s,e)=>{if(syncing){e.Cancel=true;Tell("请等待同步完成。");}};
             KeyDown+=(s,e)=>{if(e.Key==Key.Escape)SetPage(0);};
             Loaded+=(s,e)=>{if(!demo)RefreshData(false);};
             refresh.Interval=TimeSpan.FromMinutes(5);refresh.Tick+=(s,e)=>RefreshData(false);refresh.Start();
             cycle.Interval=TimeSpan.FromSeconds(12);cycle.Tick+=(s,e)=>{
-                if(cfg.Cycle && !cfg.Pause && page!=2 && WindowState!=WindowState.Minimized){palette=(palette+1)%colors.Length;Draw();}
+                if(cfg.Cycle && !cfg.Pause && page!=2 && page!=3 && WindowState!=WindowState.Minimized){palette=(palette+1)%colors.Length;Draw();}
             };cycle.Start();
             var clock=new DispatcherTimer{Interval=TimeSpan.FromMinutes(1)};
             clock.Tick+=(s,e)=>{if(page==0 && !demo && !busy && WindowState!=WindowState.Minimized)Draw();};clock.Start();
@@ -344,7 +351,8 @@ namespace LinkDesk {
         internal void Snapshot(string path,int view){
             if(!demo)throw new InvalidOperationException();
             page=view;cfg.Pause=true;
-            if(view==1)cfg.Dark=false;
+            cfg.Dark=view!=1;
+            if(view==3){chosen=Materials.Memory|Materials.Preferences;route=Direction.Manual;fromId=1;toId=2;}
             Draw();
             var ui=(FrameworkElement)Content;
             ui.Measure(new Size(Width,Height));ui.Arrange(new Rect(0,0,Width,Height));ui.UpdateLayout();
@@ -365,4 +373,3 @@ namespace LinkDesk {
         }
     }
 }
-

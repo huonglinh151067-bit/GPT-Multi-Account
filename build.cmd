@@ -12,14 +12,14 @@ set "additional="
 set "flags=/target:winexe /main:LinkDesk.Desk /win32icon:src\logo.ico"
 if /i "%~1"=="test" (
   set "output=build\Checks.exe"
-    set "additional=tests\Checks.cs"
+    set "additional=tests\Checks.cs tests\SyncChecks.cs"
   set "flags=/target:exe /main:Checks"
 )
 if exist "%output%" (
   echo Output already exists. Move the old build aside before rebuilding.
   exit /b 1
 )
-"%FX%\csc.exe" /nologo /codepage:65001 /optimize+ /debug- /r:System.Web.Extensions.dll /r:System.Xaml.dll /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" %flags% /out:"%output%" src\Profiles.cs src\Usage.cs src\Desk.cs %additional%
+"%FX%\csc.exe" /nologo /codepage:65001 /optimize+ /debug- /r:System.Web.Extensions.dll /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" %flags% /out:"%output%" src\Profiles.cs src\Usage.cs src\Desk.cs src\Sync.cs src\SyncView.cs %additional%
 if errorlevel 1 exit /b 1
 if /i "%~1"=="test" (
   "build\Checks.exe"

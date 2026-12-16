@@ -57,9 +57,11 @@ namespace LinkDesk {
                 return File.Exists(file)?file:null;
             }
         }
-        internal static ProcessStartInfo LaunchInfo(string file,int id) {
+        internal static ProcessStartInfo LaunchInfo(string file,int id,string workspace=null) {
             var psi=new ProcessStartInfo(file,"--user-data-dir=\""+Data(id)+"\""){
                 UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(file)};
+
+            if(workspace!=null)psi.Arguments+=" \""+SafeFile.Workspace(workspace)+"\"";
             psi.EnvironmentVariables["CODEX_HOME"]=Home(id);
             psi.EnvironmentVariables["CODEX_ELECTRON_USER_DATA_PATH"]=Data(id);
             return psi;
@@ -84,7 +86,10 @@ namespace LinkDesk {
             }
             if(string.IsNullOrEmpty(exe)) return "未找到受支持的 Codex 桌面版，请检查安装后重试。";
             Directory.CreateDirectory(Home(id)); Directory.CreateDirectory(Data(id));
-            running[id]=Process.Start(LaunchInfo(exe,id));
+            string project=null;
+            try{project=SafeFile.Workspace(SafeFile.Read(Path.Combine(Home(id),"linkdesk","workspace.txt")));}
+            catch(InvalidDataException){ /* An unavailable folder must not block the client. */ }
+            running[id]=Process.Start(LaunchInfo(exe,id,project));
             return "已请求启动，请在客户端核对账号并自行登录。";
         }
     }

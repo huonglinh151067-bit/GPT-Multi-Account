@@ -7,7 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LinkDesk;
 
-internal static class Checks {
+internal static partial class Checks {
     static void Check(bool condition,string label){
         if(!condition)throw new Exception(label);
         Console.WriteLine("PASS "+label);
@@ -51,6 +51,13 @@ internal static class Checks {
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
     static void Interact(Desk window){
+        Click(window,"资料同步");
+        Click(window,"双向合并");Click(window,"技能");Click(window,"工作区");
+        Click(window,"主账号分发");
+        Check(Find<TextBlock>(window,x=>x.Text.Contains("其余全部"))!=null,"master recipients");
+        Click(window,"预览同步");
+        Check(Find<TextBlock>(window,x=>x.Text.Contains("不访问任何本机档案"))!=null,"demo cannot write");
+        Click(window,"返回账号");
         Click(window,"设计协作");
         Check(Find<TextBlock>(window,x=>x.Text.Contains("预览切换完成"))!=null,"preview switch");
         Click(window,"＋ 添加账号");
@@ -89,11 +96,13 @@ internal static class Checks {
             var u=Usage.Read(dir);
             Check(u.Short.Left==27 && u.Week.Left==0 && Usage.Lowest(u,2010000000)==0,"both windows and zero remaining");
             Check(Usage.Lowest(u,2010200000)==null && Usage.Lowest(null,0)==null,"expired and missing values");
+            Scenario(dir);
             var app=new Application();
             Interact(new Desk(true));var desk=new Desk(true);
             var destination=args.Length>0?args[0]:dir;
             desk.Snapshot(Path.Combine(destination,"dashboard.png"),0);
             desk.Snapshot(Path.Combine(destination,"appearance.png"),1);
+            desk.Snapshot(Path.Combine(destination,"sync.png"),3);
             if(args.Length>1)Icon(args[1]);
             Check(File.Exists(Path.Combine(destination,"dashboard.png")),"offline WPF render");
             Console.WriteLine("Synthetic fixtures: "+dir);
@@ -101,4 +110,3 @@ internal static class Checks {
         }catch(Exception ex){Console.Error.WriteLine(ex);return 1;}
     }
 }
-

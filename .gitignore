@@ -7,6 +7,10 @@
 !/src/
 !/src/Profiles.cs
 !/src/Desk.cs
+!/src/Sync.cs
+!/src/SyncView.cs
+!/tests/SyncChecks.cs
+!/docs/sync.png
 !/src/Usage.cs
 !/src/logo.ico
 !/tests/
