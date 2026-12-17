@@ -17,6 +17,7 @@ namespace LinkDesk {
     public class Settings {
         public List<Profile> Items=new List<Profile>();
         public int Next=1, Theme=0, Selected=0;
+        public bool Glass=false;
         public bool Dark=true, Soft=false, Cycle=false, Pause=false, Pin=false, ReadUsage=false;
         public Profile Add(string label) {
             if(Items.Count>=24 || Next<=0 || Next>999999) throw new InvalidOperationException();
@@ -70,9 +71,17 @@ namespace LinkDesk {
         [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h,int cmd);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
         static readonly Dictionary<int,Process> running=new Dictionary<int,Process>();
+        internal static string Workspace(string home){
+            try{return SafeFile.Workspace(SafeFile.Read(Path.Combine(home,"linkdesk","workspace.txt")));}
+            catch(InvalidDataException){return null;}
+        }
         internal static Process Existing(int id) {
             Process p;
-            if(!running.TryGetValue(id,out p)) return null;
+            if(!running.TryGetValue(id,out p)){
+                int pid=Catalog.Attached(id);
+                if(pid<=0)return null;
+                try{p=Process.GetProcessById(pid);if(p.ProcessName!="ChatGPT"){p.Dispose();return null;}running[id]=p;}catch{return null;}
+            }
             try {p.Refresh(); if(!p.HasExited) return p;} catch(InvalidOperationException){}
             running.Remove(id); p.Dispose(); return null;
         }

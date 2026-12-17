@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,7 +18,7 @@ using Path=System.IO.Path;
 using Shape=System.Windows.Shapes.Path;
 using System.Reflection;
 [assembly:AssemblyTitle("GPT多账号联动")]
-[assembly:AssemblyVersion("2.0.0.0")]
+[assembly:AssemblyVersion("5.0.0.0")]
 
 namespace LinkDesk {
     public partial class Desk : Window {
@@ -124,7 +125,7 @@ namespace LinkDesk {
             DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
             var brand=Put(header,Stack());brand.HorizontalAlignment=HorizontalAlignment.Left;brand.VerticalAlignment=VerticalAlignment.Center;
             Put(brand,Text(Brand,23,ink,true));
-            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    本地工作台    2.0",12,dim)).Margin=M(1,5);
+            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    5.0",12,dim)).Margin=M(1,5);
             var wave=Put(header,Wave(258,64,true));wave.Margin=M(0,0,36);
             var actions=Right(header,Stack(true));
             Put(actions,Btn(cfg.Pin?"已置顶":"置顶",()=>{cfg.Pin=!cfg.Pin;Save();Draw();},"保持窗口在前",B(cfg.Pin?wash:baseColor))).Width=60;
@@ -248,7 +249,8 @@ namespace LinkDesk {
             Option(options,"暂停动效",cfg.Pause,()=>cfg.Pause=!cfg.Pause);
             Option(options,"窗口置顶",cfg.Pin,()=>cfg.Pin=!cfg.Pin);
             Option(options,"本地额度",cfg.ReadUsage,()=>{cfg.ReadUsage=!cfg.ReadUsage;if(!cfg.ReadUsage)usage.Clear();});
-            var note=Put(panel,Text("开启本地额度后，仅读取本工具档案内最近的会话日志以提取用量。不会保存聊天或上传数据。",12,dim));
+            Option(options,"内置流光",cfg.Glass,()=>cfg.Glass=!cfg.Glass);
+            var note=Put(panel,Text("内置流光将在下次启动时通过本机私有管道加载界面，可在客户端内单独调色。开启本地额度会读取本工具档案内的近期会话日志。",12,dim));
             note.TextWrapping=TextWrapping.Wrap;note.Margin=M(2,5);
         }
         void Option(UniformGrid g,string label,bool on,Action toggle){
@@ -292,11 +294,19 @@ namespace LinkDesk {
         }
         async void Open(Profile item){
             if(demo){cfg.Selected=item.Id;Draw();Tell("预览切换完成，不会启动真实客户端。");return;}
-            if(busy){Tell("请等待上一次启动完成。");return;}
+            if(busy||syncing){Tell("请等待当前操作完成。");return;}
             busy=true;Tell("正在查找 Codex 桌面版…");
             try{
                 string exe=Client.Existing(item.Id)==null?await Task.Run<string>(()=>Client.Find()):null;
                 if(!cfg.Items.Contains(item))return;
+                if(cfg.Glass){
+                    if(syncing){Tell("同步完成后再启动。");return;}
+                    if(exe==null&&Client.Existing(item.Id)==null){Tell("未找到桌面客户端。");return;}
+                    Save();
+                    using(var helper=Process.Start(new ProcessStartInfo(SilkData.Location,"--board "+item.Id){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(SilkData.Location)})){}
+                    cfg.Selected=item.Id;Save();Draw();Tell("已请求流光启动。已打开的原版窗口需要正常退出后重开。");
+                    return;
+                }
                 string msg=Client.Open(exe,item.Id);
                 if(Client.Existing(item.Id)!=null){cfg.Selected=item.Id;Save();}
                 Draw();Tell(msg);
@@ -362,6 +372,10 @@ namespace LinkDesk {
             using(var f=new FileStream(path,FileMode.CreateNew))png.Save(f);
         }
         [STAThread] public static void Main(string[] args){
+            if(args.Length>0&&args[0]=="--worker"){Environment.ExitCode=Launcher.Worker(args);return;}
+            if(args.Length==2&&args[0]=="--board"){
+                int id;if(Int32.TryParse(args[1],out id))Environment.ExitCode=global::Board.StartBoard(id);return;
+            }
             bool preview=args.Length==1 && args[0]=="--demo";
             bool first;
             using(var mutex=new Mutex(true,@"Local\GPTLinkDesk1"+(preview?"Demo":"Main"),out first)){

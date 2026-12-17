@@ -65,7 +65,7 @@ internal static partial class Checks {
         Click(window,"创建档案");
         Check(Find<Button>(window,x=>x.ToolTip as string=="Example")!=null,"create via form");
         Click(window,"外观与设置");
-        Click(window,"极光");
+        Click(window,"内置流光");Click(window,"极光");
         Check(Find<TextBlock>(window,x=>x.Text.Contains("极光"))!=null,"palette selector");
         Click(window,"收起为悬浮栏");
         Check(window.Height<=68,"compact mode");
@@ -96,7 +96,7 @@ internal static partial class Checks {
             var u=Usage.Read(dir);
             Check(u.Short.Left==27 && u.Week.Left==0 && Usage.Lowest(u,2010000000)==0,"both windows and zero remaining");
             Check(Usage.Lowest(u,2010200000)==null && Usage.Lowest(null,0)==null,"expired and missing values");
-            Scenario(dir);
+            Scenario(dir);GlassChecks.Run(dir);
             var app=new Application();
             Interact(new Desk(true));var desk=new Desk(true);
             var destination=args.Length>0?args[0]:dir;
