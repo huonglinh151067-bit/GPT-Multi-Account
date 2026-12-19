@@ -22,7 +22,7 @@ internal sealed class StyleHost : IDisposable {
  int seq;internal Process App;
  readonly bool blank;
  internal StyleHost(string data,string home,bool test){
-  blank=test;
+  blank=test;Light=blank?null:new AmbientFeed("wallpaper-public-61",Wall.Folder);
   var args=(data==null?"":"--user-data-dir=\""+data+"\" ")+"--remote-debugging-pipe --remote-debugging-io-pipes="+output.GetClientHandleAsString()+","+input.GetClientHandleAsString()+(blank?" --no-first-run --start-minimized":"");
   var folder=blank?null:LinkDesk.Client.Workspace(home);
   if(folder!=null)args+=" \""+folder+"\"";
@@ -79,7 +79,9 @@ internal sealed class StyleHost : IDisposable {
  }
  readonly Dictionary<string,int> worlds=new Dictionary<string,int>();
  readonly string picker=SilkData.Resource("Picker");
- internal int Choice=-1, Weather=19, WeatherChoice=-1;
+ readonly Dictionary<string,string> sentDisplay=new Dictionary<string,string>();
+ internal readonly AmbientFeed Light;
+ internal int Choice=-1, Weather=19, WeatherChoice=-1, Material=11, MaterialChoice=-1, AmbientChoice=-1, OpticChoice=-1;
  internal PanelLink Link;
  internal string Display="{}";
  internal int ReleaseRequest, ReleaseTick; internal bool Viewing;internal int Guard=0; internal bool Ready; internal int UiStatus=-5; internal int Signal=0; internal bool Foreground;
@@ -93,9 +95,14 @@ internal sealed class StyleHost : IDisposable {
      world=Convert.ToInt32(Call("Page.createIsolatedWorld",new {frameId=frame["id"],worldName="SilkAppearance"},session)["executionContextId"]);
     }
     string fn=fresh?picker:"globalThis.__silkUi";
-    var reply=Call("Runtime.evaluate",new {expression=fn+"("+flags+",JSON.parse("+serializer.Serialize(Display)+"))",contextId=world,returnByValue=true,silent=true},session);
+    string display=blank?Display:Light.Wrap(Display,session,fresh);
+    string oldDisplay;
+    bool changed=fresh||!sentDisplay.TryGetValue(session,out oldDisplay)||oldDisplay!=display;
+    string payload=changed?"JSON.parse("+serializer.Serialize(display)+")":"null";
+    var reply=Call("Runtime.evaluate",new {expression=fn+"("+flags+","+payload+")",contextId=world,returnByValue=true,silent=true},session);
     if(reply.ContainsKey("exceptionDetails")){worlds.Remove(session);UiStatus=-6;return;}
     Json result=(Json)reply["result"];if((string)result["type"]!="number")return;
+    if(changed)sentDisplay[session]=display;
     int value=Convert.ToInt32(result["value"]);
     if(value<=-1040&&value>=-1357){Viewing=true;value+=1000;}
     if(value<=-140&&value>=-357){int kind=(-value)/100;value+=kind*100;Guard=kind;}
@@ -103,8 +110,13 @@ internal sealed class StyleHost : IDisposable {
     if(value<=-10 && value>=-27){
       bool active=value>=-17;
       if(active||!Foreground)Signal=(-value)%10;
-      Foreground|=active; value=active?-1:-7;
+      if(!blank)Light.Focus(session,active);Foreground|=active; value=active?-1:-7;
     }
+    if(value>=925&&value<=945){if(!blank)Light.Pick(session,value==945?-1:value-925);value=-1;}
+    if(value==760){if(!blank)Light.StopVideo(session);value=-1;}
+    if(value>=770&&value<925){OpticChoice=value;value=-1;}
+    if(value>=500&&value<702){AmbientChoice=value-500;value=-1;}
+    if(value>=420&&value<445){MaterialChoice=value-420;value=-1;}
     if(value>=300 && value<408){WeatherChoice=value-300;value=-1;}
     if(value>4001000&&value<5001000){ReleaseRequest=value-1000;ReleaseTick=Environment.TickCount;value=-1;}
     if(value>=1000 && Link!=null){Link.Send(value-1000);value=-1;}
@@ -115,7 +127,7 @@ internal sealed class StyleHost : IDisposable {
  }
  internal int Paint(int style){
    string reset;
-   while(refresh.TryDequeue(out reset)){worlds.Remove(reset);applied.Remove(reset);sheets.Remove(reset);}
+   while(refresh.TryDequeue(out reset)){sentDisplay.Remove(reset);if(!blank)Light.Forget(reset);worlds.Remove(reset);applied.Remove(reset);sheets.Remove(reset);}
    Viewing=false;Guard=0;Ready=false; Foreground=false; Signal=0; int ok=0;
    var list=(System.Collections.IEnumerable)Call("Target.getTargets",new {filter=new[]{new{type="page"}}})["targetInfos"];
    var alive=new HashSet<string>();
@@ -129,7 +141,7 @@ internal sealed class StyleHost : IDisposable {
       sessions[target]=s;
      }
      int previous;
-     if(applied.TryGetValue(s,out previous)&&previous==style){ok++;UpdatePicker(s,style+256*(Weather+1));continue;}
+     if(applied.TryGetValue(s,out previous)&&previous==style){ok++;UpdatePicker(s,style+256*(Weather+1)+65536*(Material+1));continue;}
      var frame=(Json)((Json)Call("Page.getFrameTree",null,s)["frameTree"])["frame"];
      if(!Internal((string)frame["url"]))continue;
      string sheet;
@@ -139,17 +151,17 @@ internal sealed class StyleHost : IDisposable {
      string css=SilkData.Theme(style);
      Call("CSS.setStyleSheetText",new {styleSheetId=sheet,text=css},s);
      if((string)Call("CSS.getStyleSheetText",new{styleSheetId=sheet},s)["text"]==css){
-       applied[s]=style;ok++;UpdatePicker(s,style+256*(Weather+1));
+       applied[s]=style;ok++;UpdatePicker(s,style+256*(Weather+1)+65536*(Material+1));
      }
     }catch(InvalidOperationException){if(s!=null){sheets.Remove(s);applied.Remove(s);}}
    }
-   foreach(var k in new List<string>(sessions.Keys))if(!alive.Contains(k)){var val=sessions[k];sessions.Remove(k);worlds.Remove(val);sheets.Remove(val);applied.Remove(val);}
+   foreach(var k in new List<string>(sessions.Keys))if(!alive.Contains(k)){var val=sessions[k];sessions.Remove(k);sentDisplay.Remove(val);if(!blank)Light.Forget(val);worlds.Remove(val);sheets.Remove(val);applied.Remove(val);}
    if(alive.Count!=1)Guard=4;
    return ok;
  }
  public void Dispose(){
   if(blank&&!App.HasExited)try{Call("Browser.close");}catch(Exception){}
-  output.Dispose();input.Dispose();
+  if(Light!=null)Light.Dispose();output.Dispose();input.Dispose();
   App.Dispose();
  }
 }
@@ -187,6 +199,7 @@ public static class SilkWorker {
        if(flags!=prev||clock.ElapsedMilliseconds>=poll){
         try{
           host.Weather=blank?19:Appearance.Weather(bus);
+          if(!blank){host.Material=Appearance.Material(bus);host.Light.Preference=Appearance.Ambient(bus);host.Light.Glass=Appearance.Glass(bus);host.Light.Enabled=(flags&128)==0;host.Light.Motion=host.Weather/36!=1;}
           host.Display=channel.Read();
           if(host.Paint(flags)>0){
            if(blank)status.Write(4,host.Display.Length);
@@ -199,6 +212,9 @@ public static class SilkWorker {
              host.ReleaseRequest=0;
             }
            }
+           if(host.OpticChoice>=0){if(!blank)Appearance.Optics(bus,host.OpticChoice);host.OpticChoice=-1;}
+           if(host.AmbientChoice>=0){if(!blank)Appearance.SetAmbient(bus,host.AmbientChoice);host.AmbientChoice=-1;}
+           if(host.MaterialChoice>=0){if(!blank)Appearance.SetMaterial(bus,host.MaterialChoice);host.MaterialChoice=-1;}
            if(host.WeatherChoice>=0){if(!blank)Appearance.SetWeather(bus,host.WeatherChoice);host.WeatherChoice=-1;}
            if(host.Choice>=0){if(!blank)Appearance.Set(bus,host.Choice,"prefs");host.Choice=-1;}
           }

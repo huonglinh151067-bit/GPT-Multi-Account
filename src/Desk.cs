@@ -18,7 +18,7 @@ using Path=System.IO.Path;
 using Shape=System.Windows.Shapes.Path;
 using System.Reflection;
 [assembly:AssemblyTitle("GPT多账号联动")]
-[assembly:AssemblyVersion("5.0.0.0")]
+[assembly:AssemblyVersion("6.1.0.0")]
 
 namespace LinkDesk {
     public partial class Desk : Window {
@@ -125,7 +125,7 @@ namespace LinkDesk {
             DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
             var brand=Put(header,Stack());brand.HorizontalAlignment=HorizontalAlignment.Left;brand.VerticalAlignment=VerticalAlignment.Center;
             Put(brand,Text(Brand,23,ink,true));
-            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    5.0",12,dim)).Margin=M(1,5);
+            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.1",12,dim)).Margin=M(1,5);
             var wave=Put(header,Wave(258,64,true));wave.Margin=M(0,0,36);
             var actions=Right(header,Stack(true));
             Put(actions,Btn(cfg.Pin?"已置顶":"置顶",()=>{cfg.Pin=!cfg.Pin;Save();Draw();},"保持窗口在前",B(cfg.Pin?wash:baseColor))).Width=60;
@@ -244,13 +244,17 @@ namespace LinkDesk {
             }
             var options=Put(panel,new UniformGrid{Columns=3,Margin=M(-4,8,-4,8)});
             Option(options,"深色外观",cfg.Dark,()=>cfg.Dark=!cfg.Dark);
-            Option(options,"九色流转",cfg.Cycle,()=>{cfg.Cycle=!cfg.Cycle;cfg.Theme=palette;});
-            Option(options,"柔光模式",cfg.Soft,()=>cfg.Soft=!cfg.Soft);
             Option(options,"暂停动效",cfg.Pause,()=>cfg.Pause=!cfg.Pause);
             Option(options,"窗口置顶",cfg.Pin,()=>cfg.Pin=!cfg.Pin);
             Option(options,"本地额度",cfg.ReadUsage,()=>{cfg.ReadUsage=!cfg.ReadUsage;if(!cfg.ReadUsage)usage.Clear();});
             Option(options,"内置流光",cfg.Glass,()=>cfg.Glass=!cfg.Glass);
-            var note=Put(panel,Text("内置流光将在下次启动时通过本机私有管道加载界面，可在客户端内单独调色。开启本地额度会读取本工具档案内的近期会话日志。",12,dim));
+            Put(options,Pill("打开壁纸文件夹",()=>{
+                if(demo){Tell("演示模式不会打开本机文件夹。");return;}
+                try{Directory.CreateDirectory(Wall.Folder);if(!Wall.Safe(Wall.Folder))throw new IOException();
+                 Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),"\""+Wall.Folder+"\""){UseShellExecute=false});
+                }catch{Tell("请手动打开 %LOCALAPPDATA%\\GPTLinkDesk\\Wallpapers");}
+            },false,155));
+            var note=Put(panel,Text("内置流光在下次打开账号时生效。壁纸可用本地图片、短视频或 Wallpaper Engine。开启本地额度会读取档案内的近期会话日志。",12,dim));
             note.TextWrapping=TextWrapping.Wrap;note.Margin=M(2,5);
         }
         void Option(UniformGrid g,string label,bool on,Action toggle){

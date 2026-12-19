@@ -11,17 +11,17 @@ using System.Windows.Forms;
 internal sealed class FlowSample {
  internal sealed class Entry {
   internal int id, parent;
-  internal long birth, bytes, ticks;
+  internal long birth, bytes, ticks,resident=-1;
   internal string name;
  }
  internal sealed class Totals {
   internal int pid,count; internal int[] groups=new int[5];
-  internal long bytes;
+  internal long bytes,resident; internal HashSet<int> members;
   internal double? cpu;
  }
  internal Dictionary<int,Entry> map = new Dictionary<int,Entry>();
  internal long stamp=Stopwatch.GetTimestamp();
- internal static FlowSample Capture(){
+ internal static FlowSample Capture(bool includeResident=true){
   var sample=new FlowSample();
   using(var query=new ManagementObjectSearcher("SELECT ProcessId,ParentProcessId,Name,CreationDate,PrivatePageCount,KernelModeTime,UserModeTime FROM Win32_Process"))
   using(var results=query.Get()){
@@ -35,6 +35,14 @@ internal sealed class FlowSample {
     }catch(Exception){continue;}
    }
   }
+  if(includeResident)try{
+   using(var q=new ManagementObjectSearcher("SELECT IDProcess,WorkingSetPrivate FROM Win32_PerfFormattedData_PerfProc_Process"))
+   using(var rows=q.Get())foreach(ManagementObject row in rows)using(row){
+     Entry entry;
+     if(row["IDProcess"]!=null&&row["WorkingSetPrivate"]!=null&&sample.map.TryGetValue(Convert.ToInt32(row["IDProcess"]),out entry))
+       entry.resident=Convert.ToInt64(row["WorkingSetPrivate"]);
+   }
+  }catch{}
   return sample;
  }
  internal Totals Count(int pid,FlowSample previous){
@@ -49,10 +57,10 @@ internal sealed class FlowSample {
    foreach(var child in children[parent.id])
     if(child.birth>=parent.birth&&group.Add(child.id))queue.Enqueue(child.id);
   }
-  var sum=new Totals{pid=pid,count=group.Count};
+  var sum=new Totals{pid=pid,count=group.Count,members=group};
   long delta=0;Entry before;
   foreach(int id in group){
-   var item=map[id];sum.bytes+=item.bytes;
+   var item=map[id];sum.bytes+=item.bytes;sum.resident=item.resident<0||sum.resident<0?-1:sum.resident+item.resident;
    var name=(item.name??"").ToLowerInvariant();
    int type=name=="chatgpt.exe"?0:name.StartsWith("codex")?1:name=="conhost.exe"?2:name=="node.exe"||name=="node_repl.exe"?3:4;
    sum.groups[type]++;
@@ -173,6 +181,7 @@ internal sealed partial class Board {
    if(!figures.TryGetValue(i,out metric)||metric.pid!=pid||!running||now-lastSample>42000)metric=null;
    items.Add(new{id=i,running,minutes,signal,risk,pin,seen,
     remind=running&&ReleasePolicy.Remind(i,minutes,i==current,pin,signal)&&risk!=2&&risk!=3,
+    resident=metric==null||metric.resident<0?(int?)null:(int)Math.Round(metric.resident/1048576.0),
     groups=metric==null?null:metric.groups,count=metric==null?0:metric.count,mb=metric==null?0:(int)Math.Round(metric.bytes/1048576.0),cpu=metric==null?null:metric.cpu});
   }
   return new{items,history=watching!=current?null:samples.Select(p=>new{sec=p.Item1/1000,mb=p.Item2}).ToArray(),note=now<noticeEnd?resourceNotice:"",pending=manualId};
@@ -230,7 +239,7 @@ internal sealed partial class Board {
   thread.IsBackground=true;thread.SetApartmentState(ApartmentState.STA);thread.Start();
  }
  static bool ConfirmManual(int id,IntPtr hwnd,Func<bool> valid){
-  using(var form=new Form{Text="流光 5.0.0 · 手动释放",AutoScaleMode=AutoScaleMode.Dpi,ClientSize=new System.Drawing.Size(485,224),FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,MaximizeBox=false,MinimizeBox=false})
+  using(var form=new Form{Text="流光 6.1.0 · 手动释放",AutoScaleMode=AutoScaleMode.Dpi,ClientSize=new System.Drawing.Size(485,224),FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,MaximizeBox=false,MinimizeBox=false})
   using(var timer=new System.Windows.Forms.Timer{Interval=500}){
    var text=new Label{Left=22,Top=18,Width=445,Height=70,Text="正常退出 "+id+" 号的所有 Codex 窗口？\n流光无法核实所有后台对话、终端和草稿。退出可能中断任务。\n其他账号保持运行。"};
    var tasks=new CheckBox{Left=22,Top=92,Width=430,Height=25,Text="我已核对该账号的所有任务，确认可以退出"};

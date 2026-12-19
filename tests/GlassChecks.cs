@@ -45,6 +45,44 @@ using System;using System.Threading;class GlassChecks {
     channel.Publish("test");Require(channel.Read()=="test");
     channel.Send(103);channel.Send(107);Require(channel.Take()==103&&channel.Take()==0);
   }
+  string media=System.IO.Path.Combine(dir,"wall-test");
+  System.IO.Directory.CreateDirectory(media);
+  Require(Wall.Local(media).Length==3);
+  Require(Wall.Workshop(null)==null && Wall.Workshop(@"C:\Example\demo.jpg")==null);
+  Require(Wall.Workshop(@"C:\steamapps\workshop\content\431960\1234567\..\data.jpg")==null);
+  using(var img=new System.Drawing.Bitmap(120,80)){
+    img.Save(System.IO.Path.Combine(media,"001.png"),System.Drawing.Imaging.ImageFormat.Png);
+    img.Save(System.IO.Path.Combine(media,"002.gif"),System.Drawing.Imaging.ImageFormat.Gif);
+  }
+  System.IO.File.WriteAllText(System.IO.Path.Combine(media,"invalid.mp4"),"unsupported data file");
+  System.IO.File.WriteAllText(System.IO.Path.Combine(media,"ignored.svg"),"<svg/>");
+  var cards=Wall.Local(media);
+  Require(cards.Length==5&&cards[0].name=="本地 01"&&cards[1].kind=="gif");
+  Require(cards[0].poster.StartsWith("data:image/jpeg;base64,")&&cards[2].thumb.Length<20000);
+  Require(AmbientFeed.Index(0,3,100,60099,false)==0);
+  Require(AmbientFeed.Index(0,3,100,60100,false)==1);
+  Require(AmbientFeed.Index(0,3,100,180100,false)==0);
+  Require(AmbientFeed.Index(2,3,100,120100,false)==1);
+  Require(AmbientFeed.Index(0,3,100,120100,true)==0);
+  using(var a=new Activation(Guid.NewGuid().ToString("N"),new[]{3,11})){
+   using(var earlier=new Mutex(false,a.Key)){
+    Require(a.Attempt(3)==Activation.Route.Wait);
+   }
+   Require(a.Attempt(11)==Activation.Route.Start);
+  }
+  using(var feed=new AmbientFeed("fixtures-"+Guid.NewGuid().ToString("N"),media)){
+    string card=feed.Wrap("{}","qa",true);feed.Focus("qa",true);
+    for(int i=0;i<60&&!card.Contains("\"ambient\"");i++){
+     Thread.Sleep(60);card=feed.Wrap("{}","qa",false);
+    }
+    Require(card.Contains("\"cards\"")&&card.Contains("本地 01")&&!card.Contains("001.png"));
+    feed.Pick("qa",2);
+    Require(feed.Wrap("{}","qa",false).Contains("\"pick\":2"));
+    feed.Pick("qa",0);
+    Require(feed.Wrap("{}","qa",false).Contains("\"autoMode\":true"));
+  }
+
+
   Console.WriteLine("PASS "+tests+" glass assertions including upgrade and local channel");
  }
 }

@@ -31,7 +31,7 @@ namespace LinkDesk {
             if(s==null || s.Items==null || s.Theme<0 || s.Theme>=9 || s.Next<1 || s.Items.Count>24 ||
                 s.Items.Any(x=>x==null || x.Id<=0 || x.Id>=s.Next || string.IsNullOrWhiteSpace(x.Label) || x.Label.Length>18) ||
                 s.Items.Select(x=>x.Id).Distinct().Count()!=s.Items.Count) throw new InvalidDataException();
-            return s;
+            s.Cycle=false;s.Soft=false;return s;
         }
         public void Save(string file) {
             Directory.CreateDirectory(Path.GetDirectoryName(file));

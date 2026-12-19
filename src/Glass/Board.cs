@@ -47,7 +47,7 @@ internal sealed partial class Board:ApplicationContext {
   requests=bus;ids=ListIds();LoadPins();model=new QuotaModel();
   if(id>0)requests.Write(0,id);timer.Tick+=Run;timer.Start();
  }
- static void Explain(string text){MessageBox.Show(text,"流光 · 内置工作台 5.0.0",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+ static void Explain(string text){MessageBox.Show(text,"流光 · 内置工作台 6.1.0",MessageBoxButtons.OK,MessageBoxIcon.Information);}
  void Say(string text){nextPublish=DateTime.MinValue;notice=text;noticeUntil=DateTime.Now.AddSeconds(5);}
  bool Attached(int n){IntPtr h;int pid;return handles.TryGetValue(n,out h)&&DockNative.IsWindow(h)&&GetWindowThreadProcessId(h,out pid)!=0&&ports.ContainsKey(n)&&ports[n].Pid==pid;}
  [StructLayout(LayoutKind.Sequential)] struct Bounds {public int l,t,r,b;}
@@ -172,11 +172,9 @@ internal sealed partial class Board:ApplicationContext {
   DockNative.SetProcessDpiAwarenessContext(new IntPtr(-4));Application.EnableVisualStyles();
   try{
    if(!Catalog.Has(n))return 1;
-   bool own;
-   using(var gate=new Mutex(true,SilkData.Prefix+"board",out own))
-   using(var bus=new ControlBus("board-request")){
-    if(!own){bus.Write(0,n);return 0;}
-    using(var board=new Board(n,bus))Application.Run(board);
+   using(var gate=new Activation("",ListIds())){
+    if(!gate.StartWhenFree(n))return 0;
+    using(var board=new Board(n,gate.Requests)){gate.Ready();Application.Run(board);}
    }
    return 0;
   }catch{Explain("无法启动内置工作台，请先确认客户端安装状态。");return 2;}

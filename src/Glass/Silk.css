@@ -315,3 +315,67 @@
  background:radial-gradient(ellipse 75% 42% at 3% 107%,var(--sl-b20),transparent),radial-gradient(ellipse 60% 38% at 95% 93%,var(--sl-c12),transparent),radial-gradient(ellipse 84% 22% at 37% -5%,var(--sl-a10),transparent),var(--sl-base)!important;
  box-shadow:inset 0 1px var(--gl-line),inset 1px 0 var(--gl-line),inset -1px -1px var(--gl-deep)}
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){[data-flow-window],[data-flux-snow],[data-flurry]{display:none!important}}
+
+
+@media screen and (forced-colors:none) and (prefers-reduced-transparency:no-preference){
+:root[data-silk-tone][data-flow-wall]{
+ --f-ink:light-dark(#f7faff,#0e182b);--f-shadow:light-dark(#3648691e,#0206113b);
+ --f-edge:light-dark(#ffffffb0,#e1f4ff36);--f-skim:light-dark(#ffffff42,#ffffff0e);
+ --f-depth:color-mix(in srgb,var(--f-ink) var(--f-density),transparent)}
+:root[data-silk-tone][data-flow-wall] main[data-app-shell-main-surface=default]{position:relative;isolation:isolate}
+#flow-wallpaper{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-3;border-radius:inherit;contain:strict}
+#flow-wallpaper::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,light-dark(#fafcff6e,#07152616),transparent 70%),color-mix(in srgb,light-dark(#fafcff,#061022) var(--f-dim),transparent)}
+:root[data-flow-wall] #silk-tide{display:none!important}
+:root[data-flow-wall][data-silk-tone] main[data-app-shell-main-surface]::after{background:linear-gradient(0deg,light-dark(#f7fbff75,#0b101e6b),transparent 25%,transparent 80%,light-dark(#ffffff33,#07132529))!important}
+:root[data-flow-wall][data-silk-tone] [data-frost53]{isolation:isolate}
+:root[data-flow-wall][data-silk-tone] [data-frost53=relative]{position:relative}
+:root[data-flow-wall][data-silk-tone] .flow-reflect53{position:absolute;overflow:hidden;z-index:-1;pointer-events:none;inset:0;contain:strict;border-radius:inherit}
+.flow-reflect53 canvas{position:absolute;width:100%;height:100%;inset:0;transform:scale(1.11);filter:blur(calc(.7 * var(--f-blur))) saturate(1.23);pointer-events:none}
+:root[data-flow-wall][data-silk-tone] .flow-reflect53:after{content:"";position:absolute;inset:0;background:var(--f-tints,linear-gradient(136deg,var(--f-skim),transparent)),color-mix(in srgb,var(--f-ink) clamp(53%,calc(var(--f-density) + 14% + var(--f-dim)*.22),93%),transparent)}
+:root[data-flow-light][data-silk-tone] .inlight{
+ --f-tints:radial-gradient(ellipse 50% 20% at var(--xpos) 0%,color-mix(in srgb,var(--beam) calc(var(--energy)*.27),transparent),transparent),linear-gradient(132deg,color-mix(in srgb,var(--a1) calc(.81 * var(--s1)),transparent),transparent 44%,color-mix(in srgb,var(--a2) calc(.85 * var(--s2)),transparent));
+ --f-rim:color-mix(in srgb,var(--glow) var(--rimAmt),var(--gl-line))}
+:root[data-flow-wall][data-silk-tone] :is([data-app-shell-titlebar],[data-app-shell-leading-sidebar])[data-frost53],
+html[data-flow-wall][data-silk-tone][data-codex-window-type=electron] [data-app-shell-frame][data-app-shell-page-surface] [data-sidebar-navigation-root][data-frost53]{
+ background:var(--sl-panel)!important;box-shadow:inset -1px 0 var(--f-rim,var(--f-edge)),inset 0 1px var(--f-edge)!important}
+html[data-flow-wall][data-silk-tone][data-codex-window-type=electron] [data-app-shell-frame][data-app-shell-page-surface] [data-app-shell-leading-sidebar][data-frost53] [data-sidebar-navigation-root]:not([data-plugin-contextual-sidebar]),
+:root[data-flow-wall][data-silk-tone] [data-app-shell-leading-sidebar][data-frost53] [data-sidebar-navigation-root]:not([data-plugin-contextual-sidebar]){background:transparent!important;box-shadow:none!important}
+:root[data-flow-wall][data-silk-tone] [data-app-shell-titlebar] :is([data-app-shell-main-titlebar],[data-app-shell-header-toolbar]){background-color:transparent!important}
+:root[data-flow-wall][data-silk-tone] main [data-user-message-bubble]{
+ background:linear-gradient(127deg,var(--sl-a10),var(--sl-c12)),color-mix(in srgb,var(--sl-raised) clamp(62%,calc(var(--f-density) + 18%),94%),transparent)!important;
+ backdrop-filter:blur(calc(.65 * var(--f-blur))) saturate(1.23);box-shadow:inset 0 1px var(--f-edge),0 4px 14px var(--f-shadow)!important}
+:root[data-flow-wall][data-silk-tone] main :is([data-final-response=true],[data-local-conversation-final-assistant=true]):not([data-final-response=true] *,[data-local-conversation-final-assistant=true] *){
+ --f-read:color-mix(in srgb,var(--f-ink) clamp(59%,calc(var(--f-density) + 18%),90%),transparent);
+ background:var(--f-read)!important;
+ box-shadow:0 0 0 8px var(--f-read),0 6px 22px var(--f-shadow)!important;border-radius:14px!important;
+ text-shadow:0 1px 2px var(--f-shadow);color:var(--sl-ink)}
+:root[data-flow-wall][data-silk-tone] [data-codex-composer-root]{
+ --f-dock:color-mix(in srgb,var(--f-ink) clamp(50%,calc(var(--f-density) + 9% + var(--shift,0%)*.2),86%),transparent);
+ --composer-layout-surface-fill:transparent!important;--composer-surface:transparent!important;background:transparent!important}
+:root[data-flow-wall][data-silk-tone] [data-codex-composer-root] :is([data-composer-appearance],[data-composer-surface-variant]){
+ --composer-layout-surface-fill:transparent!important;--gl-card:var(--f-dock)!important;
+ background:var(--f-tints,linear-gradient(140deg,var(--sl-a10),var(--sl-c12))),var(--f-dock)!important;
+ backdrop-filter:blur(var(--f-blur)) saturate(1.24)!important;border-radius:23px!important;
+ box-shadow:inset 0 1px 1px var(--gl-lip),inset 0 0 0 1px var(--f-rim,var(--f-edge)),inset 0 -2px 4px var(--gl-line),0 8px 30px var(--f-shadow)!important}
+:root[data-flow-wall][data-silk-tone] [data-codex-composer-root] :is([data-composer-appearance],[data-composer-surface-variant]) :is([data-composer-appearance],[data-composer-surface-variant],[data-composer-input],[data-composer-leading-controls],[data-composer-trailing-controls],.ProseMirror){background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
+:root[data-flow-wall][data-silk-tone] [data-codex-composer-root] [data-composer-appearance]:focus-within{--f-rim:var(--sl-a)}
+:root[data-flow-wall][data-silk-tone] [data-codex-composer-root] button.bg-composer-primary:enabled{box-shadow:inset 0 1px 1.5px white,0 2px 12px var(--f-rim,var(--f-edge))!important}
+:root[data-flow-wall][data-silk-quality="1"] main :is([data-user-message-bubble],[data-composer-appearance],[data-composer-surface-variant]){backdrop-filter:none!important}
+}
+
+@media screen and (forced-colors:none) and (prefers-reduced-transparency:no-preference){:root[data-flow-wall] main[data-crystal] #flow-wallpaper::before{content:"";z-index:1;position:absolute;inset:0;pointer-events:none;background:linear-gradient(121deg,transparent 0 5%,#ddf4ff0a 16%,#ecffff20 26%,transparent 26.2% 39%,#ddf4ff0d 39.2% 50%,transparent 51% 72%,#fffbff20 86%,transparent 98%);backdrop-filter:blur(2px) saturate(130%)}}
+:root[data-flow-wall][data-silk-tone] [data-app-action-sidebar-thread-row]:not([data-app-action-sidebar-thread-active=true]) [data-thread-title]{color:var(--sl-ink)!important}
+:root[data-flow-wall][data-silk-tone] [data-app-shell-main-titlebar]{min-width:0;white-space:nowrap}:root[data-flow-wall][data-silk-tone] [data-app-shell-main-titlebar] :is([data-app-shell-page-header],span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+@media screen and (forced-colors:none) and (prefers-reduced-transparency:no-preference){
+ :root[data-silk-tone][data-flow-wall] [data-flow-plane]{isolation:isolate}
+ :root[data-silk-tone][data-flow-wall] [data-flow-plane=relative]{position:relative}
+ :root[data-silk-tone][data-flow-wall] [data-flow-plane] [data-flow-path]:not([role=dialog],dialog,[data-codex-composer-root]){
+   background-color:transparent!important;background-image:none!important
+ }
+ :root[data-flow-wall][data-silk-tone] [data-flow-plane] #flow-wallpaper{pointer-events:none;contain:strict;isolation:isolate}
+ :root[data-silk-quality="0"][data-silk-quiet][data-flow-wall] [data-flow-plane] :is([data-user-message-bubble],[data-composer-appearance],[data-composer-surface-variant]){backdrop-filter:none!important;background-color:color-mix(in srgb,var(--f-ink) 86%,transparent)!important}
+ :root[data-flow-wall][data-silk-quality="0"] [data-flow-plane] [data-user-message-bubble]{backdrop-filter:none!important;background-color:color-mix(in srgb,var(--f-ink) 80%,transparent)!important}
+ :root[data-flow-wall][data-silk-quality="0"] [data-flow-plane] [data-codex-composer-root] [data-composer-appearance]{backdrop-filter:blur(min(16px,var(--f-blur))) saturate(1.1)!important}
+ :root[data-flow-wall][data-silk-quiet] .flow-reflect53 canvas{filter:blur(7px) saturate(1.1)}
+}
