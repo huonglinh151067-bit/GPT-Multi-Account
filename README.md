@@ -4,11 +4,17 @@
 
 **[下载 Windows x64 压缩包](https://github.com/huonglinh151067-bit/GPT-Multi-Account/releases/download/v6.1.0/GPT-Multi-Account-v6.1.0-windows-x64.zip)**　·　[发行说明与校验值](https://github.com/huonglinh151067-bit/GPT-Multi-Account/releases/tag/v6.1.0)　·　[壁纸图解](docs/wallpaper.md)　·　[资料同步](docs/sync.md)　·　[隐私说明](PRIVACY.md)
 
-![流光 6.1 切换潮汐蓝、暮云紫和松石绿，观察侧栏、账号栏与输入框取色](docs/flow-demo.gif)
+![夏日的风，流光工作台里的风扇、水面和玻璃输入框](docs/summer.gif)
 
-**看环境光怎么变**　点开壁纸库，从潮汐蓝切到暮云紫、松石绿，再对照侧栏、账号栏和输入框的颜色。[查看高清静态图](docs/dashboard.png)
+**[夏日的风](https://steamcommunity.com/sharedfiles/filedetails/?id=3397638941)**　新对话里的风扇和水面在动。看左侧栏和底部输入框，玻璃会映出天空的蓝色。
 
-*控制中心演示使用 6.1.0 正式包的界面代码和内置背景。对话、账号、额度与资源数字均为示例。新用户打开工作台时，账号数为 0。*
+| [falling snow](https://steamcommunity.com/sharedfiles/filedetails/?id=3599667371) · 环境光面板 | [Infinity Nikki](https://steamcommunity.com/sharedfiles/filedetails/?id=3605137351) · 花海里的对话 |
+| --- | --- |
+| [![雪花飘落时展开控制中心，查看三处实时取色](docs/snow.gif)](docs/snow.gif) | [![草地和花丛在风中摇动，聊天气泡与输入框随背景取色](docs/meadow.gif)](docs/meadow.gif) |
+
+**想用同款壁纸？** 点上面的作品名打开 Steam 创意工坊，在 Wallpaper Engine 中订阅并应用。进入流光「控制中心 → 外观 → 壁纸库」，点「跟随桌面」。[查看兼容版本和设置步骤](docs/wallpaper.md#workshop)
+
+*三段 GIF 用流光 6.1.0 的界面代码和工坊视频在离线示例工作区录制。账号、对话与额度均为虚构。壁纸归原作者所有，安装包不含这些作品。没有 Wallpaper Engine 也能用内置背景或自己的文件。*
 
 ## 第一次使用
 
@@ -34,6 +40,15 @@
 </details>
 
 ## 怎么选壁纸
+
+<details>
+<summary>看内置背景演示 · 潮汐蓝、暮云紫、松石绿</summary>
+
+![流光 6.1 切换潮汐蓝、暮云紫和松石绿，观察侧栏、账号栏与输入框取色](docs/flow-demo.gif)
+
+**看环境光怎么变**　点开壁纸库，从潮汐蓝切到暮云紫、松石绿，再对照侧栏、账号栏和输入框的颜色。[查看高清静态图](docs/dashboard.png)
+
+</details>
 
 | 你的需求 | 做法 |
 | --- | --- |
@@ -75,8 +90,9 @@
 | 首次进入、添加两个档案、重开工作台 | 档案与流光开关保留。重复别名和含 @ 的输入会被拒绝 |
 | 读取三张内置背景、加入一张本地 PNG | 壁纸库从 3 项增至 4 项 |
 | 读取本机兼容的 Wallpaper Engine 当前壁纸 | 主程序与助手配套时成功读取，未将工坊素材打包 |
+| 三段工坊 MP4 | 正式版壁纸读取器识别为视频。示例工作区中均播放了 3840 × 2160 的视频源，动图已缩小 |
 | 空白档案启动官方 Codex | 测试启动成功，未登录时未检测到聊天顶栏 |
-| 控制中心切换壁纸与取色 | 用正式界面代码在离线示例工作区验证，见页首动图 |
+| 控制中心切换壁纸与取色 | 用正式界面代码在离线示例工作区验证，见内置背景演示 |
 
 测试由隔离程序驱动窗口控件。未完成普通双击启动到真人登录的全流程，也未验证多个真实账号之间的切换。应用更新后兼容性可能变化。
 

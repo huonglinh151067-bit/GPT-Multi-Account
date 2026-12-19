@@ -36,6 +36,8 @@
 
 每次最多展示 16 个有效本地文件，按文件名排列，扫描范围限目录枚举的前 512 个候选文件。不读取网络共享、符号链接、网页脚本或场景包。更换一批素材后，固定编号可能对应新的文件。
 
+<a name="workshop"></a>
+
 ### C　跟随 Wallpaper Engine
 
 仅当你希望流光跟着桌面换图时才需要 Wallpaper Engine。**本发行版实测并允许的是 64 位 2.9.0.23 对应的已校验程序文件**。不同构建即使显示相同版本也可能不匹配。联动不可用时，可直接改用 A 或 B，无需降级或关闭安全防护。
@@ -46,6 +48,18 @@
 4. 在 Wallpaper Engine 换一张，看流光背景和三块环境光是否跟着变化。转回内置或本地轮播时，在壁纸库打开「自动轮播」。
 
 工作台使用 [Wallpaper Engine 官方命令行接口](https://help.wallpaperengine.io/en/functionality/cli.html) 只读查询显示器 0。只接收标准 Steam 创意工坊 `steamapps\workshop\content\431960\数字编号\文件` 路径。支持的图片、动图或短视频可在流光里播放。场景、网页和大视频只尝试作者的 JPG、PNG、GIF 预览，可能模糊或静止。没有可用素材时保留现有或本地背景。不会截取桌面、替你订阅或修改桌面壁纸，播放进度与桌面可能不同。
+
+#### 三种动态壁纸效果
+
+[夏日的风](https://steamcommunity.com/sharedfiles/filedetails/?id=3397638941) · [falling snow](https://steamcommunity.com/sharedfiles/filedetails/?id=3599667371) · [Infinity Nikki](https://steamcommunity.com/sharedfiles/filedetails/?id=3605137351)
+
+![夏日的风在流光新对话里的播放效果](summer.gif)
+
+| 查看三处环境光 | 查看浅色壁纸上的文字 |
+| --- | --- |
+| ![飘雪与控制中心](snow.gif) | ![花海与对话](meadow.gif) |
+
+三段演示使用工坊 MP4 和示例账号。想确认流光读到了视频，请打开「控制中心 → 外观」，看「壁纸与环境光」下是否显示「Wallpaper Engine · 跟随 · 本机视频」。如果只显示「静态壁纸」或「动图」，可能加载了作者预览，请检查原片格式和大小限制。
 
 ## 第三步　调环境光和流畅度
 
