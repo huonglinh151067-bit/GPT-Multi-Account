@@ -47,7 +47,7 @@ internal sealed partial class Board:ApplicationContext {
   requests=bus;ids=ListIds();LoadPins();model=new QuotaModel();
   if(id>0)requests.Write(0,id);timer.Tick+=Run;timer.Start();
  }
- static void Explain(string text){MessageBox.Show(text,"流光 · 内置工作台 6.1.0",MessageBoxButtons.OK,MessageBoxIcon.Information);}
+ static void Explain(string text){MessageBox.Show(text,"流光 · 内置工作台 6.2.3",MessageBoxButtons.OK,MessageBoxIcon.Information);}
  void Say(string text){nextPublish=DateTime.MinValue;notice=text;noticeUntil=DateTime.Now.AddSeconds(5);}
  bool Attached(int n){IntPtr h;int pid;return handles.TryGetValue(n,out h)&&DockNative.IsWindow(h)&&GetWindowThreadProcessId(h,out pid)!=0&&ports.ContainsKey(n)&&ports[n].Pid==pid;}
  [StructLayout(LayoutKind.Sequential)] struct Bounds {public int l,t,r,b;}

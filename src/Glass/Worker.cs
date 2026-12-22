@@ -35,6 +35,10 @@ internal sealed class StyleHost : IDisposable {
   output.DisposeLocalCopyOfClientHandle();input.DisposeLocalCopyOfClientHandle();
   new Thread(Receive){IsBackground=true}.Start();
  }
+ internal static bool MainNavigation(Json p){
+  object frame;
+  return p!=null&&p.TryGetValue("frame",out frame)&&frame is Json&&!((Json)frame).ContainsKey("parentId");
+ }
  void Receive(){
   var json=new JavaScriptSerializer{MaxJsonLength=8000000};
   var buffer=new byte[32768];
@@ -50,7 +54,11 @@ internal sealed class StyleHost : IDisposable {
         var msg=json.Deserialize<Json>(Encoding.UTF8.GetString(line.GetBuffer(),0,(int)line.Length));
         if(msg.ContainsKey("id"))answers.Add(msg);
         else if(msg.ContainsKey("sessionId")&&msg.ContainsKey("method")&&(string)msg["method"]=="Page.frameNavigated")
-          refresh.Enqueue((string)msg["sessionId"]);
+        {
+          object raw;
+          if(msg.TryGetValue("params",out raw)&&MainNavigation(raw as Json))
+            refresh.Enqueue((string)msg["sessionId"]);
+        }
        }catch(ArgumentException){}catch(InvalidOperationException){}
       }
       line.SetLength(0);
@@ -73,8 +81,33 @@ internal sealed class StyleHost : IDisposable {
    }
    throw new IOException("No response");
  }
+ // The detached renderer waits for getRequest() before marking the document
+ // and populating #root. A reused, hidden or minimized real tab must still count.
+ internal static bool Detached(string url){
+  return url!=null && url.Split('?','#')[0]=="app://-/detached-window.html";
+ }
+ internal static bool Graphics(string url){return url=="app://-/graphics-prewarmer.html";}
+ internal const string EmptySlot=@"(()=>{
+  const root=document.getElementById('root');
+  return location.protocol==='app:' && location.host==='-' && location.pathname==='/detached-window.html'
+    && document.readyState==='complete' && !document.hasFocus()
+    && !document.documentElement.hasAttribute('data-codex-window-type')
+    && !!root && root.parentElement===document.body && !root.className && !root.hasChildNodes()
+    && !document.querySelector('iframe,webview,textarea,input,[contenteditable],[data-codex-composer-root],[data-app-shell-frame]')
+    && Array.from(document.body.children).every(e=>e===root||e.tagName==='SCRIPT'||e.tagName==='LINK');
+ })()";
+ bool EmptyDetached(string session){
+  try{
+   var answer=Call("Runtime.evaluate",new {expression=EmptySlot,returnByValue=true,silent=true},session);
+   if(answer==null||answer.ContainsKey("exceptionDetails"))return false;
+   var result=(Json)answer["result"];
+   return result.ContainsKey("value") && true.Equals(result["value"]);
+  }catch(Exception){return false;}
+ }
+ internal static int CountGuard(int count,int guard){return count==1?guard:4;}
+
  static bool Internal(string url){
-  return url.StartsWith("app://-/",StringComparison.Ordinal)&&!url.StartsWith("app://-/application-network")
+  return url!=null&&!Graphics(url)&&url.StartsWith("app://-/",StringComparison.Ordinal)&&!url.StartsWith("app://-/application-network")
    &&!url.StartsWith("app://-/sandbox")&&!url.StartsWith("app://-/notification")&&!url.StartsWith("app://-/browser")&&!url.StartsWith("app://-/overlay");
  }
  readonly Dictionary<string,int> worlds=new Dictionary<string,int>();
@@ -85,6 +118,20 @@ internal sealed class StyleHost : IDisposable {
  internal PanelLink Link;
  internal string Display="{}";
  internal int ReleaseRequest, ReleaseTick; internal bool Viewing;internal int Guard=0; internal bool Ready; internal int UiStatus=-5; internal int Signal=0; internal bool Foreground;
+ // Assign one read-only video to a detached input owned by the private UI world.
+ // No application form, network listener, or filename from renderer messages.
+ bool AttachMovie(string session,int world,string file){
+  string slot=null;
+  try{
+   var r=Call("Runtime.evaluate",new {expression="Object.assign(document.createElement('input'),{type:'file',accept:'video/mp4,video/webm'})",contextId=world,returnByValue=false,silent=true},session);
+   if(r.ContainsKey("exceptionDetails"))return false;
+   slot=(string)((Json)r["result"])["objectId"];
+   Call("DOM.setFileInputFiles",new {objectId=slot,files=new[]{file}},session);
+   var ok=Call("Runtime.callFunctionOn",new {objectId=slot,functionDeclaration="function(){return !this.isConnected&&globalThis.__silkLocalMovie(this.files[0])}",returnByValue=true,silent=true},session);
+   return !ok.ContainsKey("exceptionDetails")&&true.Equals(((Json)ok["result"])["value"]);
+  }catch(InvalidOperationException){return false;}
+  finally{if(slot!=null)try{Call("Runtime.releaseObject",new {objectId=slot},session);}catch(InvalidOperationException){}}
+ }
  void UpdatePicker(string session,int flags){
    int world;
    try{
@@ -114,6 +161,10 @@ internal sealed class StyleHost : IDisposable {
     }
     if(value>=925&&value<=945){if(!blank)Light.Pick(session,value==945?-1:value-925);value=-1;}
     if(value==760){if(!blank)Light.StopVideo(session);value=-1;}
+    if(!blank){
+     string file=Light.PendingLocal(session);
+     if(file!=null&&!AttachMovie(session,world,file))Light.Retry(session);
+    }
     if(value>=770&&value<925){OpticChoice=value;value=-1;}
     if(value>=500&&value<702){AmbientChoice=value-500;value=-1;}
     if(value>=420&&value<445){MaterialChoice=value-420;value=-1;}
@@ -130,16 +181,17 @@ internal sealed class StyleHost : IDisposable {
    while(refresh.TryDequeue(out reset)){sentDisplay.Remove(reset);if(!blank)Light.Forget(reset);worlds.Remove(reset);applied.Remove(reset);sheets.Remove(reset);}
    Viewing=false;Guard=0;Ready=false; Foreground=false; Signal=0; int ok=0;
    var list=(System.Collections.IEnumerable)Call("Target.getTargets",new {filter=new[]{new{type="page"}}})["targetInfos"];
-   var alive=new HashSet<string>();
+   var alive=new HashSet<string>();int counted=0;
    foreach(Json item in list){
     if((string)item["type"]!="page"||!Internal((string)item["url"]))continue;
-    string target=(string)item["targetId"],s=null;alive.Add(target);
+    string target=(string)item["targetId"],s=null;alive.Add(target);counted++;
     try{
      if(!sessions.TryGetValue(target,out s)){
       s=(string)Call("Target.attachToTarget",new {targetId=target,flatten=true})["sessionId"];
       Call("Page.enable",null,s);Call("DOM.enable",null,s);Call("CSS.enable",null,s);
       sessions[target]=s;
      }
+     if(Detached((string)item["url"])){if(EmptyDetached(s))counted--;continue;}
      int previous;
      if(applied.TryGetValue(s,out previous)&&previous==style){ok++;UpdatePicker(s,style+256*(Weather+1)+65536*(Material+1));continue;}
      var frame=(Json)((Json)Call("Page.getFrameTree",null,s)["frameTree"])["frame"];
@@ -156,7 +208,7 @@ internal sealed class StyleHost : IDisposable {
     }catch(InvalidOperationException){if(s!=null){sheets.Remove(s);applied.Remove(s);}}
    }
    foreach(var k in new List<string>(sessions.Keys))if(!alive.Contains(k)){var val=sessions[k];sessions.Remove(k);sentDisplay.Remove(val);if(!blank)Light.Forget(val);worlds.Remove(val);sheets.Remove(val);applied.Remove(val);}
-   if(alive.Count!=1)Guard=4;
+   Guard=CountGuard(counted,Guard);
    return ok;
  }
  public void Dispose(){

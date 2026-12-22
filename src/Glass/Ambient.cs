@@ -18,7 +18,8 @@ internal sealed class AmbientFeed : IDisposable {
   shared=new ControlBus(channel);folder=directory;
  }
  sealed class View {
-  internal bool active,failed;
+  internal bool active,failed,attached,stream;
+  internal Wall pending;
   internal string key="",list="";
   internal int offset;
  }
@@ -36,6 +37,19 @@ internal sealed class AmbientFeed : IDisposable {
  int scanning,query;
  internal void Focus(string session,bool focus){View v;if(views.TryGetValue(session,out v))v.active=focus;}
  internal void Forget(string session){views.Remove(session);}
+ internal string PendingLocal(string session){
+  View v;
+  if(!Enabled||!Motion||Preference>=101||!views.TryGetValue(session,out v)||!v.active||
+     v.pending==null||v.attached||v.stream||v.failed)return null;
+  if(!v.pending.Intact()){v.failed=true;nextScan=0;return null;}
+  v.attached=true;return v.pending.file;
+ }
+ internal void Retry(string session){
+  View v;if(!views.TryGetValue(session,out v)||v.pending==null)return;
+  // Keep the old chunk transport bounded on clients without direct playback.
+  if(v.pending.bytes>64*1048576)v.failed=true;
+  else v.stream=true;
+ }
  internal void StopVideo(string session){View v;if(views.TryGetValue(session,out v))v.failed=true;}
  internal void Pick(string session,int pick){
   View v;var lib=shelf;
@@ -62,7 +76,7 @@ internal sealed class AmbientFeed : IDisposable {
    var image=Wall.Workshop(file);
    if(!disposed){
     missed=image==null;
-    if(image!=null)desktop=image;
+    desktop=image;
    }
   }catch{missed=true;}finally{Interlocked.Exchange(ref query,0);}
  }
@@ -98,11 +112,12 @@ internal sealed class AmbientFeed : IDisposable {
    Wall image=show?(pick==-1&&desktop!=null?desktop:lib.items[selected]):null;
    string key=image==null?"":image.key;
    bool changed=key!=v.key,list=v.list!=lib.revision;
-   if(changed){v.key=key;v.offset=0;v.failed=false;}
+   if(changed){v.key=key;v.offset=0;v.failed=v.stream=v.attached=false;}
    v.list=lib.revision;
    int total=motion&&image!=null?image.bytes:0;
    string part=null;int pos=-1;
-   if(v.active&&!v.failed&&!changed&&!list&&v.offset<total){
+   v.pending=total>0&&image.IsMovie()?image:null;
+   if(v.active&&!v.failed&&!changed&&!list&&v.offset<total&&(v.pending==null||v.stream)){
     try{
      if(!Wall.Safe(image.file)||File.GetLastWriteTimeUtc(image.file).Ticks!=image.stamp)throw new IOException();
      using(var f=File.OpenRead(image.file)){

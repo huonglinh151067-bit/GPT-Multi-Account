@@ -239,7 +239,7 @@ internal sealed partial class Board {
   thread.IsBackground=true;thread.SetApartmentState(ApartmentState.STA);thread.Start();
  }
  static bool ConfirmManual(int id,IntPtr hwnd,Func<bool> valid){
-  using(var form=new Form{Text="流光 6.1.0 · 手动释放",AutoScaleMode=AutoScaleMode.Dpi,ClientSize=new System.Drawing.Size(485,224),FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,MaximizeBox=false,MinimizeBox=false})
+  using(var form=new Form{Text="流光 6.2.3 · 手动释放",AutoScaleMode=AutoScaleMode.Dpi,ClientSize=new System.Drawing.Size(485,224),FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,MaximizeBox=false,MinimizeBox=false})
   using(var timer=new System.Windows.Forms.Timer{Interval=500}){
    var text=new Label{Left=22,Top=18,Width=445,Height=70,Text="正常退出 "+id+" 号的所有 Codex 窗口？\n流光无法核实所有后台对话、终端和草稿。退出可能中断任务。\n其他账号保持运行。"};
    var tasks=new CheckBox{Left=22,Top=92,Width=430,Height=25,Text="我已核对该账号的所有任务，确认可以退出"};

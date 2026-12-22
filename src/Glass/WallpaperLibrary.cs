@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 internal sealed class Wall {
  internal string file,key,name,kind,thumb,poster;
  internal int bytes;
+ internal bool small;
  internal long stamp;
  internal static readonly string Folder=Path.Combine(LinkDesk.Client.Root,"Wallpapers");
  internal static bool Safe(string path){
@@ -78,7 +79,7 @@ internal sealed class Wall {
    string ext=Path.GetExtension(path).TrimStart('.').ToLowerInvariant();
    if(!new[]{"jpg","jpeg","png","gif","webm","mp4"}.Contains(ext))return null;
    var f=new FileInfo(path);bool video=ext=="mp4"||ext=="webm",motion=video||ext=="gif";
-   if(f.Length<16||f.Length>(video?64:12)*1048576)return null;
+   if(f.Length<16||f.Length>(video?1024L:12L)*1048576)return null;
    var item=new Wall{file=path,key="local"+id+"-"+f.LastWriteTimeUtc.Ticks+"-"+f.Length,
     name=id==0?"Wallpaper Engine":"本地 "+id.ToString("00"),kind=video?"video":ext,bytes=motion?(int)f.Length:0,stamp=f.LastWriteTimeUtc.Ticks};
    using(var input=File.OpenRead(path)){
@@ -86,14 +87,16 @@ internal sealed class Wall {
     if(video){
      if(ext=="mp4"&&System.Text.Encoding.ASCII.GetString(head,4,4)!="ftyp")return null;
      if(ext=="webm"&&(head[0]!=26||head[1]!=69||head[2]!=223||head[3]!=163))return null;
-     var fallback=art??Builtins[id%3];
+     var fallback=art==null||art.small?Builtins[id%3]:art;
      item.poster=fallback.poster;item.thumb=fallback.thumb;
      item.kind=ext;
     }else using(var img=Image.FromStream(input,false,false)){
      if((long)img.Width*img.Height>25000000||img.Width>10000||img.Height>10000)return null;
      if(img.RawFormat.Guid!=ImageFormat.Jpeg.Guid&&img.RawFormat.Guid!=ImageFormat.Gif.Guid&&img.RawFormat.Guid!=ImageFormat.Png.Guid)return null;
-     item.poster=Photo(img,1440);item.thumb=Photo(img,160);
-     if(item.poster.Length>500000)item.poster=Photo(img,960);
+     item.small=Math.Max(img.Width,img.Height)<960;
+     item.poster=Photo(img,2560);item.thumb=Photo(img,160);
+     if(item.poster.Length>950000)item.poster=Photo(img,1920);
+     if(item.poster.Length>1200000)item.poster=Photo(img,1440);
      if(item.thumb.Length>16000)item.thumb=Photo(img,96);
     }
    }
@@ -110,16 +113,46 @@ internal sealed class Wall {
   result.AddRange(Builtins);
   return result.ToArray();
  }
+ // A user may supply a silent render of a scene. Never run project scripts.
+ internal static Wall SceneCache(string folder,string id){
+  if(!Regex.IsMatch(id??"", @"\A[0-9]{6,12}\z"))return null;
+  foreach(var ext in new[]{".mp4",".webm"}){
+   var local=Load(Path.Combine(folder,"Scenes",id+ext),0);
+   if(local!=null){local.key="render-"+id+"-"+local.key;local.name="本地场景";return local;}
+  }
+  return null;
+ }
+ internal bool IsMovie(){return kind=="mp4"||kind=="webm";}
+ internal bool Intact(){
+  try{
+   if(!Safe(file))return false;
+   var f=new FileInfo(file);
+   return f.Length==bytes&&f.LastWriteTimeUtc.Ticks==stamp;
+  }catch{return false;}
+ }
  internal static Wall Workshop(string path){
   if(String.IsNullOrEmpty(path)||path.Length>520||path.Contains(".."))return null;
   path=path.Replace('/','\\');
   if(!Regex.IsMatch(path,@"^[A-Za-z]:\\(?:[^:\\]+\\)*steamapps\\workshop\\content\\431960\\[0-9]{6,12}\\[^:\\]+$",RegexOptions.IgnoreCase))return null;
   string dir=Path.GetDirectoryName(path);
+  string id=Path.GetFileName(dir);
+  string ext=Path.GetExtension(path).ToLowerInvariant();
+  bool scene=ext==".pkg"||ext==".json"||ext==".html"||ext==".htm";
+  if(scene){
+   var local=SceneCache(Folder,id);
+   if(local!=null)return local;
+  }
   Wall cover=null;
   foreach(string suffix in new[]{".jpg",".jpeg",".png",".gif"}){
    cover=Load(Path.Combine(dir,"preview"+suffix),0);
    if(cover!=null)break;
   }
-  return Load(path,0,cover)??cover;
+  var loaded=String.Equals(Path.GetFileNameWithoutExtension(path),"preview",StringComparison.OrdinalIgnoreCase)?null:Load(path,0,cover);
+  if(loaded!=null){loaded.key="workshop-"+id+"-"+loaded.key;return loaded;}
+  if(cover!=null){
+   cover.name="工坊预览";cover.key="preview-"+id+"-"+cover.key;
+   if(cover.small)return null;
+  }
+  return cover;
  }
 }

@@ -61,10 +61,10 @@ internal sealed class Activation : IDisposable {
   bool unique;
   using(var waiting=new Mutex(false,Key+"-waiting-61",out unique)){
    if(!unique)return false;
-   using(var win=new Form{Text="流光 6.1  ·  等待切换",ClientSize=new Size(462,208),Font=new Font("Microsoft YaHei UI",10),AutoScaleMode=AutoScaleMode.Dpi,StartPosition=FormStartPosition.CenterScreen,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog})
+   using(var win=new Form{Text="流光 6.2.3  ·  等待切换",ClientSize=new Size(462,208),Font=new Font("Microsoft YaHei UI",10),AutoScaleMode=AutoScaleMode.Dpi,StartPosition=FormStartPosition.CenterScreen,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog})
    using(var poll=new System.Windows.Forms.Timer{Interval=750}){
     win.Controls.Add(new Label{Left=21,Top=18,Width=425,Height=32,Text="检测到另一个工作台仍在运行",Font=new Font("Microsoft YaHei UI",12,FontStyle.Bold)});
-    win.Controls.Add(new Label{Left=22,Top=57,Width=418,Height=92,Text="请保存工作，在各流光账号窗口用「文件 → 退出」正常退出 Codex。后台退出后，6.1 会自动启动。\r\n\r\n等待期间不会关闭任何窗口。10 分钟后停止等待。"});
+    win.Controls.Add(new Label{Left=22,Top=57,Width=418,Height=92,Text="请保存工作，在各流光账号窗口用「文件 → 退出」正常退出 Codex。后台退出后，6.2.3 会自动启动。\r\n\r\n等待期间不会关闭任何窗口。10 分钟后停止等待。"});
     var cancel=new Button{Left=327,Top=161,Width=112,Height=33,Text="取消等待",DialogResult=DialogResult.Cancel};
     win.CancelButton=cancel;win.Controls.Add(cancel);
     var watch=Stopwatch.StartNew();Exception fault=null;

@@ -18,7 +18,7 @@ using Path=System.IO.Path;
 using Shape=System.Windows.Shapes.Path;
 using System.Reflection;
 [assembly:AssemblyTitle("GPT多账号联动")]
-[assembly:AssemblyVersion("6.1.0.0")]
+[assembly:AssemblyVersion("6.2.3.0")]
 
 namespace LinkDesk {
     public partial class Desk : Window {
@@ -125,7 +125,7 @@ namespace LinkDesk {
             DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
             var brand=Put(header,Stack());brand.HorizontalAlignment=HorizontalAlignment.Left;brand.VerticalAlignment=VerticalAlignment.Center;
             Put(brand,Text(Brand,23,ink,true));
-            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.1",12,dim)).Margin=M(1,5);
+            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.2.3",12,dim)).Margin=M(1,5);
             var wave=Put(header,Wave(258,64,true));wave.Margin=M(0,0,36);
             var actions=Right(header,Stack(true));
             Put(actions,Btn(cfg.Pin?"已置顶":"置顶",()=>{cfg.Pin=!cfg.Pin;Save();Draw();},"保持窗口在前",B(cfg.Pin?wash:baseColor))).Width=60;
@@ -254,7 +254,7 @@ namespace LinkDesk {
                  Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),"\""+Wall.Folder+"\""){UseShellExecute=false});
                 }catch{Tell("请手动打开 %LOCALAPPDATA%\\GPTLinkDesk\\Wallpapers");}
             },false,155));
-            var note=Put(panel,Text("内置流光在下次打开账号时生效。壁纸可用本地图片、短视频或 Wallpaper Engine。开启本地额度会读取档案内的近期会话日志。",12,dim));
+            var note=Put(panel,Text("内置流光在下次打开账号时生效。壁纸可用本地图片、视频或 Wallpaper Engine。开启本地额度会读取档案内的近期会话日志。",12,dim));
             note.TextWrapping=TextWrapping.Wrap;note.Margin=M(2,5);
         }
         void Option(UniformGrid g,string label,bool on,Action toggle){

@@ -48,6 +48,49 @@ using System;using System.Threading;class GlassChecks {
   string media=System.IO.Path.Combine(dir,"wall-test");
   System.IO.Directory.CreateDirectory(media);
   Require(Wall.Local(media).Length==3);
+  Require(StyleHost.Detached("app://-/detached-window.html?slot=1"));
+  Require(!StyleHost.Detached("app://-/detached-window.html.more"));
+  Require(StyleHost.CountGuard(1,1)==1 && StyleHost.CountGuard(2,1)==4 && StyleHost.CountGuard(0,1)==4);
+  Require(!StyleHost.MainNavigation(null));
+  var nav=new System.Collections.Generic.Dictionary<string,object>();
+  nav["frame"]=new System.Collections.Generic.Dictionary<string,object>{{"parentId","pane"}};
+  Require(!StyleHost.MainNavigation(nav));
+  nav["frame"]=new System.Collections.Generic.Dictionary<string,object>();
+  Require(StyleHost.MainNavigation(nav));
+  var sandbox=System.IO.Path.Combine(dir,"movie-test");
+  var scenes=System.IO.Directory.CreateDirectory(System.IO.Path.Combine(sandbox,"Scenes")).FullName;
+  Require(Wall.SceneCache(sandbox,@"..\outside")==null);
+  Require(Wall.SceneCache(sandbox,"1234567\n")==null);
+  var movie=System.IO.Path.Combine(sandbox,"local.mp4");
+  var header=new byte[]{0,0,0,16,102,116,121,112,105,115,111,109,0,0,0,0};
+  System.IO.File.WriteAllBytes(movie,header);
+  using(var mediaOut=System.IO.File.OpenWrite(movie))mediaOut.SetLength(65L*1048576);
+  var candidate=Wall.Load(movie,1);
+  Require(candidate!=null && candidate.IsMovie() && candidate.Intact());
+  System.IO.File.WriteAllBytes(System.IO.Path.Combine(scenes,"1234567.mp4"),header);
+  Require(Wall.SceneCache(sandbox,"1234567").key.StartsWith("render-1234567-"));
+  Require(Wall.Local(sandbox).Length==4);
+  using(var feed=new AmbientFeed("large-"+Guid.NewGuid().ToString("N"),sandbox)){
+   string data=feed.Wrap("{}","movie",true);
+   for(int i=0;i<80&&!data.Contains("\"ambient\"");i++){Thread.Sleep(50);data=feed.Wrap("{}","movie",false);}
+   Require(data.Contains("\"kind\":\"mp4\"")&&!data.Contains(movie)&&!data.Contains("local.mp4"));
+   Require(feed.PendingLocal("movie")==null);
+   feed.Focus("movie",true);
+   Require(feed.PendingLocal("movie")==movie);
+   Require(feed.PendingLocal("movie")==null&&feed.Wrap("{}","movie",false).Contains("\"part\":null"));
+   feed.Retry("movie");
+   Require(feed.Wrap("{}","movie",false).Contains("\"failed\":true"));
+  }
+  System.IO.File.WriteAllBytes(movie,header);
+  Require(!candidate.Intact());
+  using(var feed=new AmbientFeed("small-"+Guid.NewGuid().ToString("N"),sandbox)){
+   string data=feed.Wrap("{}","movie",true);
+   for(int i=0;i<80&&!data.Contains("\"ambient\"");i++){Thread.Sleep(50);data=feed.Wrap("{}","movie",false);}
+   feed.Focus("movie",true);
+   Require(feed.PendingLocal("movie")==movie);
+   feed.Retry("movie");
+   Require(feed.Wrap("{}","movie",false).Contains("\"offset\":0"));
+  }
   Require(Wall.Workshop(null)==null && Wall.Workshop(@"C:\Example\demo.jpg")==null);
   Require(Wall.Workshop(@"C:\steamapps\workshop\content\431960\1234567\..\data.jpg")==null);
   using(var img=new System.Drawing.Bitmap(120,80)){
