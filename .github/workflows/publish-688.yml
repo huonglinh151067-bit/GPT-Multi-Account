@@ -1,0 +1,60 @@
+name: Publish validated Starflow 6.8.8 assets
+on:
+  push:
+    branches: [publish-v6.8.8]
+    paths: ['.github/workflows/publish-688.yml']
+permissions:
+  contents: write
+concurrency: release-688
+jobs:
+  publish:
+    if: github.repository == 'huonglinh151067-bit/GPT-Multi-Account' && github.ref == 'refs/heads/publish-v6.8.8'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_REPO: huonglinh151067-bit/GPT-Multi-Account
+      SOURCE_REV: f1c86d513391c5b790cd8cfd9bb2229bfdac51e7
+      FILE_REV: fd7e4b383a25793b12bf646c2dc04cfbd3508a18
+    steps:
+      - name: Fetch this release only and check its pinned digests
+        shell: bash
+        run: |
+          set -eu
+          for f in SHA256SUMS.txt GPT-Multi-Account-v6.8.8-source.zip GPT-Multi-Account-v6.8.8-windows-x64.zip; do
+            curl -fsSL --retry 2 "https://raw.githubusercontent.com/$GH_REPO/$FILE_REV/$f" -o "$f"
+          done
+          echo '40e558ca599fdd58c2d8d13df71eb4448b7e163c93f33661c9467daaa8dc1fb5  SHA256SUMS.txt' | sha256sum -c -
+          sha256sum -c SHA256SUMS.txt
+          cat >notes.md <<'NOTES'
+          ## 下载与安装
+
+          下载下方 **GPT-Multi-Account-v6.8.8-windows-x64.zip**，核验并全部解压，双击 **GPTLinkDesk.exe**。保留同目录的壁纸助手和 docs。在官方页面登录后进入聊天界面，星流会在客户端内显示新手指引。
+
+          [给 Codex 的安装说明](https://github.com/huonglinh151067-bit/GPT-Multi-Account/blob/v6.8.8/docs/install-ai.md) · [新用户登录图解](https://github.com/huonglinh151067-bit/GPT-Multi-Account/blob/v6.8.8/docs/first-use.md) · [壁纸来源](https://github.com/huonglinh151067-bit/GPT-Multi-Account/blob/v6.8.8/docs/sources.md)
+
+          ## 这次更新
+
+          - 默认进入 Codex 内置多账号界面，添加和切换账号不用另开管理面板。切换后保留原窗口。
+          - 宽屏对话和输入框同步加宽居中。优化消息间距、附件、状态提示及滚动。
+          - 增加六步引导、登录图解和 AI 安装入口。第三方壁纸只提供来源和本地导入入口。
+
+          **退出后台** 请先打开目标账号，核对编号并保存工作，等任务结束后在该窗口按 **Ctrl+Q**。只点 × 可能仍在后台。升级前逐一退出旧版，解压到新目录。
+
+          Windows x64 非官方工具，未签名，构建机未完成杀毒扫描。请在本机检查后使用。使用隔离测试与模拟档案，未做真实多账号登录验证。
+          NOTES
+      - name: Publish only the reviewed files against the verified main commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$SOURCE_REV"
+          if gh release view v6.8.8 >/dev/null 2>&1; then exit 0; fi
+          gh release create v6.8.8 --draft --target "$SOURCE_REV" --title '星流 6.8.8 · Codex 内置多账号与首次使用引导' --notes-file notes.md SHA256SUMS.txt GPT-Multi-Account-v6.8.8-*.zip
+          test "$(gh release view v6.8.8 --json assets --jq '.assets | length')" = 3
+          mkdir verify
+          gh release download v6.8.8 -D verify
+          cd verify
+          cmp SHA256SUMS.txt ../SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release edit v6.8.8 --draft=false --latest
