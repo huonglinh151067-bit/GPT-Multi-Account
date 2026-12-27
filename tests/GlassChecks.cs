@@ -126,6 +126,17 @@ using System;using System.Threading;class GlassChecks {
   }
 
 
+  var imported=System.IO.Path.Combine(dir,"imported");
+  var png=System.IO.Path.Combine(media,"001.png");
+  var gif=System.IO.Path.Combine(media,"002.gif");
+  Require(Wall.Import(new[]{png,gif,movie,System.IO.Path.Combine(media,"invalid.mp4"),System.IO.Path.Combine(media,"ignored.svg")},imported)==3);
+  Require(Wall.Import(new[]{png,gif,movie},imported)==0);
+  Require(Wall.Local(imported).Length==6);
+  for(int k=0;k<13;k++)System.IO.File.Copy(png,System.IO.Path.Combine(imported,"copy"+k+".png"));
+  System.IO.File.Copy(png,System.IO.Path.Combine(media,"extra.png"));
+  Require(Wall.Import(new[]{System.IO.Path.Combine(media,"extra.png")},imported)==0);
+  Require(System.IO.Directory.GetFiles(imported).Length==16);
+  Console.WriteLine("PASS local wallpaper import, duplicates, invalid files, capacity");
   Console.WriteLine("PASS "+tests+" glass assertions including upgrade and local channel");
  }
 }

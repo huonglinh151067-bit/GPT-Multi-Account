@@ -18,7 +18,7 @@ using Path=System.IO.Path;
 using Shape=System.Windows.Shapes.Path;
 using System.Reflection;
 [assembly:AssemblyTitle("GPT多账号联动")]
-[assembly:AssemblyVersion("6.2.3.0")]
+[assembly:AssemblyVersion("6.8.6.0")]
 
 namespace LinkDesk {
     public partial class Desk : Window {
@@ -125,7 +125,7 @@ namespace LinkDesk {
             DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
             var brand=Put(header,Stack());brand.HorizontalAlignment=HorizontalAlignment.Left;brand.VerticalAlignment=VerticalAlignment.Center;
             Put(brand,Text(Brand,23,ink,true));
-            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.2.3",12,dim)).Margin=M(1,5);
+            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.8.6",12,dim)).Margin=M(1,5);
             var wave=Put(header,Wave(258,64,true));wave.Margin=M(0,0,36);
             var actions=Right(header,Stack(true));
             Put(actions,Btn(cfg.Pin?"已置顶":"置顶",()=>{cfg.Pin=!cfg.Pin;Save();Draw();},"保持窗口在前",B(cfg.Pin?wash:baseColor))).Width=60;
@@ -254,8 +254,32 @@ namespace LinkDesk {
                  Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),"\""+Wall.Folder+"\""){UseShellExecute=false});
                 }catch{Tell("请手动打开 %LOCALAPPDATA%\\GPTLinkDesk\\Wallpapers");}
             },false,155));
+            var files=Put(panel,Stack(true));
+            Put(files,Pill("导入本地壁纸",ImportWallpaper,true,145));
+            Put(files,Pill("壁纸来源",ShowSources,false,120)).Margin=new Thickness(10,0,0,0);
             var note=Put(panel,Text("内置流光在下次打开账号时生效。壁纸可用本地图片、视频或 Wallpaper Engine。开启本地额度会读取档案内的近期会话日志。",12,dim));
             note.TextWrapping=TextWrapping.Wrap;note.Margin=M(2,5);
+        }
+        void ShowSources(){
+            if(demo){Tell("演示模式不会打开外部文件。");return;}
+            string doc=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"docs","wallpapers.html");
+            if(!File.Exists(doc)||!Wall.Safe(doc)){Tell("请查看发布包内的 docs/wallpapers.html。");return;}
+            Process.Start(new ProcessStartInfo(doc){UseShellExecute=true});
+        }
+        bool importing=false;
+        async void ImportWallpaper(){
+            if(demo){Tell("演示模式不会导入壁纸。");return;}
+            if(importing){Tell("正在复制上一批壁纸。");return;}
+            var select=new Microsoft.Win32.OpenFileDialog{Title="选择你有权使用的壁纸",Multiselect=true,CheckFileExists=true,
+                Filter="本地壁纸|*.png;*.jpg;*.jpeg;*.gif;*.mp4;*.webm"};
+            if(select.ShowDialog(this)!=true)return;
+            var batch=select.FileNames;
+            importing=true;Tell("正在导入壁纸…");
+            try{
+                int count=await Task.Run(()=>Wall.Import(batch,Wall.Folder));
+                Tell("已导入 "+count+" 项，跳过 "+(batch.Length-count)+" 项。最多 16 项，约 12 秒后查看壁纸库。");
+            }catch{Tell("导入失败，请检查文件和磁盘空间。");}
+            finally{importing=false;}
         }
         void Option(UniformGrid g,string label,bool on,Action toggle){
             var row=Stack(true);

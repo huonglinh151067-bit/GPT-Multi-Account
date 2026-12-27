@@ -1,26 +1,25 @@
-# GPT 多账号联动 · 流光 6.2.3
+# GPT 多账号联动 · 流光 6.8.6
 
-在 Windows 版 Codex 顶部切换独立账号、查看额度和任务状态。把自己的图片或视频放进壁纸库，侧栏、账号栏和输入框会分别取色。**不用购买 Wallpaper Engine 就能用。**
+Windows x64 上的非官方 Codex 多账号工作台。使用独立档案切换账号、查看额度与资源，还能为聊天窗口选择本地壁纸。
 
-**[下载 Windows x64 压缩包](https://github.com/huonglinh151067-bit/GPT-Multi-Account/releases/download/v6.2.3/GPT-Multi-Account-v6.2.3-windows-x64.zip)**　·　[发行说明与校验值](https://github.com/huonglinh151067-bit/GPT-Multi-Account/releases/tag/v6.2.3)　·　[壁纸图解](docs/wallpaper.md)　·　[资料同步](docs/sync.md)　·　[隐私说明](PRIVACY.md)
+**[下载 Windows x64 版](https://github.com/huonglinh151067-bit/GPT-Multi-Account/raw/refs/heads/downloads-v6.8.6/GPT-Multi-Account-v6.8.6-windows-x64.zip)**　·　[源码包](https://github.com/huonglinh151067-bit/GPT-Multi-Account/raw/refs/heads/downloads-v6.8.6/GPT-Multi-Account-v6.8.6-source.zip)　·　[SHA-256](https://github.com/huonglinh151067-bit/GPT-Multi-Account/raw/refs/heads/downloads-v6.8.6/SHA256SUMS.txt)　·　[更新说明](CHANGELOG.md)
 
-**6.2.3 更新**　支持最大 1 GiB 的本地视频。长对话会分批记录消息高度，切换页面时复用正在播放的壁纸。使用场景壁纸时，可把自己录制的高清视频放进 [Scenes 文件夹](docs/wallpaper.md#workshop)。
+## 6.8.6 更新
 
-![夏日的风，流光工作台里的风扇、水面和玻璃输入框](docs/summer.gif)
+- **浅色界面**　宽屏对话与输入框一起靠左，窄窗自动收回多余留白。修复输入框下方的横向白边。
+- **消息显示**　回复、命令记录和“正在思考”不再叠加外框。修复生成中文字缺少衬底、回复底部圆角被裁的问题。
+- **面板操作**　在浅色界面再次点击原按钮可收起面板。在标签上用左右键切换，用 Home、End 跳到首尾，Esc 收起并返回原按钮。
+- **动态壁纸**　浅色聊天窗口阅读时放慢视频，输入时暂停。独立工作台新增「导入本地壁纸」和「壁纸来源」。
 
-**[夏日的风](https://steamcommunity.com/sharedfiles/filedetails/?id=3397638941)**　新对话里的风扇和水面在动。看左侧栏和底部输入框，玻璃会映出天空的蓝色。
+[20 项壁纸来源与推荐](docs/sources.md)　·　[壁纸设置](docs/wallpaper.md)　·　[资料同步](docs/sync.md)　·　[隐私说明](PRIVACY.md)
 
-| [falling snow](https://steamcommunity.com/sharedfiles/filedetails/?id=3599667371) · 环境光面板 | [Infinity Nikki](https://steamcommunity.com/sharedfiles/filedetails/?id=3605137351) · 花海里的对话 |
-| --- | --- |
-| [![雪花飘落时展开控制中心，查看三处实时取色](docs/snow.gif)](docs/snow.gif) | [![草地和花丛在风中摇动，聊天气泡与输入框随背景取色](docs/meadow.gif)](docs/meadow.gif) |
+公开包包含三张程序生成的背景。工坊和 Mixkit 的作品仅列出处，不附带原片、场景录像或预览文件。无需购买 Wallpaper Engine 也能使用自己的文件。
 
-**想用同款壁纸？** 点上面的作品名打开 Steam 创意工坊，在 Wallpaper Engine 中订阅并应用。进入流光「控制中心 → 外观 → 壁纸库」，点「跟随桌面」。[查看兼容版本和设置步骤](docs/wallpaper.md#workshop)
-
-*三段 GIF 用流光 6.1.0 的界面代码和工坊视频在离线示例工作区录制。账号、对话与额度均为虚构。壁纸归原作者所有，安装包不含这些作品。没有 Wallpaper Engine 也能用内置背景或自己的文件。*
+![独立工作台的外观页，含导入本地壁纸和壁纸来源两个按钮](docs/import.png)
 
 ## 第一次使用
 
-1. **下载并完整解压。** 在 Windows 10 / 11 x64 上安装官方 Codex 桌面客户端。从 Releases 的 Assets 中下载文件名以 `windows-x64.zip` 结尾的附件。解压到新文件夹，保留同目录的 `GPTLinkDesk.exe` 和 `WallpaperConsole.exe`。离线说明见「开始使用.html」。
+1. **下载并完整解压。** 在 Windows 10 / 11 x64 上安装官方 Codex 桌面客户端。从本页顶部下载文件名以 `windows-x64.zip` 结尾的附件。解压到新文件夹，保留同目录的 `GPTLinkDesk.exe` 和 `WallpaperConsole.exe`。离线说明见「开始使用.html」。
 2. **运行 GPTLinkDesk.exe。** 点「＋ 添加账号」，输入一个本地别名，例如「设计工作区」，再点「创建档案」。邮箱、密码和密钥都不用填。
 3. **启用流光。** 点右上角「外观」，打开「内置流光」。它和「本地额度」默认都关闭，可以只打开流光。
 4. **返回账号 → 打开。** 在官方 Codex 窗口里登录。如果已有这个档案的窗口，先保存工作并正常退出，再从工作台打开。
@@ -55,7 +54,7 @@
 | 你的需求 | 做法 |
 | --- | --- |
 | 先看看效果 | 打开「内置流光」就有三张程序生成的背景。点缩略图可以固定一张 |
-| 用自己的图片、动图或视频 | 在独立工作台的「外观」点「打开壁纸文件夹」，放入文件，回到客户端壁纸库 |
+| 用自己的图片、动图或视频 | 在独立工作台点「外观 → 导入本地壁纸」，选取文件，再回到客户端壁纸库 |
 | 每分钟换一张 | 在壁纸库打开「自动轮播」，轮播本地和内置背景 |
 | 跟着桌面换 | 运行兼容的 Wallpaper Engine，选择已下载的工坊壁纸，再点壁纸库里的「跟随桌面」 |
 
@@ -79,13 +78,15 @@
 
 ## 升级与回退
 
-从公开版 2.0、5.0 或 6.1 升级时，先完成工作，正常退出各账号窗口和旧工作台。将 6.2.3 解压到新目录，打开新版主程序。沿用本机原档案，无需重新创建。遇到「等待切换」可以取消，程序不会强行关闭旧窗口。回退时先退出新版，再运行保留的旧版。请勿把档案目录随安装包转发。
+从 6.2.3 或更早公开版升级时，先完成工作，正常退出各账号窗口和旧工作台。将 6.8.6 解压到新目录，打开新版主程序。沿用本机原档案，无需重新创建。遇到「等待切换」可以取消，程序不会强行关闭旧窗口。回退时先退出新版，再运行保留的旧版。请勿把档案目录随安装包转发。
 
 这是非官方、未签名的本地工具。需要 .NET Framework 4.8，以及位于标准 WindowsApps 目录且含 `app\ChatGPT.exe` 的 OpenAI.Codex 应用包。内置流光通过本机管道加载运行时界面，客户端更新可能影响兼容性。退出后可关闭「内置流光」恢复原生界面。仅使用有权使用的账号。
 
 ## 本次验证
 
-在隔离的 Windows 工作目录中编译并运行自动化检查。用模拟账号测试控制中心、窄窗口和对话切换。用 20 个本地视频在无界面 Chrome 中验证流光界面代码，检查播放、静音和片尾循环，包含 4K 60 帧素材。测试素材不随安装包分发。性能受显卡、解码器、原始视频及会话长度影响。
+使用模拟档案验证壁纸导入、重名保护、控件和文件容量限制。用离线页面验证浅色对话、工具记录、思考状态和消息卡片。没有使用真实登录账号做端到端测试。
+
+构建机的 Microsoft Defender 不可用，本版未完成杀毒扫描。技能同步在扫描失败时会停止。独立运行了不启用技能的测试，未验证本版成功分发技能的流程。建议在启用安全防护的设备上核对校验值并扫描后运行。
 
 ## 6.1.0 首次使用记录
 
@@ -112,4 +113,4 @@
 .\build\GPTLinkDesk.exe --demo
 ```
 
-测试使用模拟档案、临时目录和空项目，部分同步测试需要 NTFS 和 Microsoft Defender 命令行扫描。构建不覆盖旧产物。正式使用时把 `build\GPTLinkDesk.exe` 和 `build\WallpaperConsole.exe` 放在一起。演示模式不创建真实账号。已验证模拟界面、设置与同步回归、本机壁纸适配器。未用多组真实账号端到端验证登录及切换。
+测试使用模拟档案、临时目录和空项目，部分同步测试需要 NTFS 和 Microsoft Defender 命令行扫描。构建不覆盖旧产物。正式使用时把两个生成的 EXE 放在一起，并复制仓库中的 `docs` 到同级目录，以便打开壁纸来源。演示模式不创建真实账号。

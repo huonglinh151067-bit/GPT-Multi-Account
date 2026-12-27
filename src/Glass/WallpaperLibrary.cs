@@ -103,6 +103,30 @@ internal sealed class Wall {
    return item;
   }catch{return null;}
  }
+ // Copy only explicitly selected media. Never replace an existing file.
+ internal static int Import(string[] files,string folder){
+  Directory.CreateDirectory(folder);
+  if(!Safe(folder))return 0;
+  int count=0,room=Math.Max(0,16-Files(folder).Length);
+  foreach(var source in files){
+   if(count==room)break;
+   try{
+    if(!Regex.IsMatch(source,@"^[A-Za-z]:[\\/]")||new DriveInfo(Path.GetPathRoot(source)).DriveType!=DriveType.Fixed)continue;
+    string name=Path.GetFileName(source),dest=Path.Combine(folder,name);
+    if(File.Exists(dest)||!Safe(source))continue;
+    using(var input=new FileStream(source,FileMode.Open,FileAccess.Read,FileShare.Read)){
+     if(Load(source,1)==null)continue;
+     if(!Safe(folder))break;
+     string temp=Path.Combine(folder,Guid.NewGuid().ToString("N")+".part");
+     bool created=false;try{
+      using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){created=true;input.CopyTo(output);}
+      File.Move(temp,dest);count++;
+     }finally{if(created&&File.Exists(temp))File.Delete(temp);}
+    }
+   }catch(IOException){}catch(UnauthorizedAccessException){}catch(ArgumentException){}
+  }
+  return count;
+ }
  internal static Wall[] Local(string dir){
   var result=new List<Wall>();
   foreach(var path in Files(dir)){
