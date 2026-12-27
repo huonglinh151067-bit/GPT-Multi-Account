@@ -1,2 +1,2 @@
-8dbee0d78f0aab732c9ba01c3dfd2924ea2c7d7ee72b9dfa9a880f29ae1c54db  GPT-Multi-Account-v6.8.8-source.zip
-14301b89f236ce071aab63618b47b0aa62ea2b8ff7249f279e1f9cca6162a0b1  GPT-Multi-Account-v6.8.8-windows-x64.zip
+a14c40e61b64341ceb52bd88ea3c63e87c1e34ec8bd43c6861a870fbe8688054  GPT-Multi-Account-v6.8.8-source.zip
+fa270a1a8ff6c5f402aea4977b26ead4a8cc9e01b943095d0d8638c482eee739  GPT-Multi-Account-v6.8.8-windows-x64.zip
