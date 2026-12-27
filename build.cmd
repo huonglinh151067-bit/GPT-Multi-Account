@@ -28,7 +28,7 @@ if exist "%adapter%" (
   "%FX%\csc.exe" /nologo /codepage:65001 /target:exe /optimize+ /out:"%adapter%" src\WallpaperConsole.cs
   if errorlevel 1 exit /b 1
 )
-"%FX%\csc.exe" /nologo /resource:"%adapter%",EngineHelper /codepage:65001 /optimize+ /debug- /r:System.Web.Extensions.dll /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" %flags% /out:"%output%" src\Profiles.cs src\Usage.cs src\Desk.cs src\Sync.cs src\SyncView.cs %additional% /r:System.Management.dll /r:System.Drawing.dll /r:"%FX%\WPF\UIAutomationClient.dll" /r:"%FX%\WPF\UIAutomationTypes.dll" /r:"%WINDIR%\Microsoft.NET\assembly\GAC_MSIL\System.Management.Automation\v4.0_3.0.0.0__31bf3856ad364e35\System.Management.Automation.dll" /resource:src\Glass\Silk.js,Picker /resource:src\Glass\Silk.css,Glacier src\Glass\*.cs
+"%FX%\csc.exe" /nologo /resource:"%adapter%",EngineHelper /codepage:65001 /optimize+ /debug- /r:System.Web.Extensions.dll /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" %flags% /out:"%output%" src\Integrated.cs src\Profiles.cs src\Usage.cs src\Desk.cs src\Sync.cs src\SyncView.cs %additional% /r:System.Management.dll /r:System.Drawing.dll /r:"%FX%\WPF\UIAutomationClient.dll" /r:"%FX%\WPF\UIAutomationTypes.dll" /r:"%WINDIR%\Microsoft.NET\assembly\GAC_MSIL\System.Management.Automation\v4.0_3.0.0.0__31bf3856ad364e35\System.Management.Automation.dll" /resource:src\Glass\Silk.js,Picker /resource:src\Glass\Silk.css,Glacier src\Glass\*.cs
 if errorlevel 1 exit /b 1
 if /i "%~1"=="test" if not "%~2"=="compile" (
   "build\Checks.exe"

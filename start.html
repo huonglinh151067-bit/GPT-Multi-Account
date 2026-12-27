@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:;style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>开始使用星流 · 6.8.8</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef4fa;font:16px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#192f46}body>div{max-width:1080px;margin:auto;padding:0 28px}header{padding:35px 0 26px;display:flex;justify-content:space-between;align-items:center;gap:20px}b{font-size:22px}header span,small{color:#44617e;font-size:14px}main{display:grid;grid-template-columns:215px minmax(0,1fr);gap:24px}nav{align-self:start;position:sticky;top:18px}a{color:#155898;text-underline-offset:4px}nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:#2f4c69;text-decoration:none}nav a:hover{background:white}nav i{font:600 13px "Segoe UI";display:grid;place-items:center;background:white;color:#396598;border-radius:50%;width:24px;height:24px}article{min-width:0}section{padding:30px 38px 35px;background:white;border:1px solid #d4e1ee;border-radius:20px;margin-bottom:20px;scroll-margin-top:16px}h1,h2{line-height:1.36;letter-spacing:.02em;margin:8px 0 19px;font-size:25px}li{padding-left:5px;margin:12px 0}li::marker{font-weight:600;color:#215d96}ol,ul{padding-left:23px}p,li,td{overflow-wrap:anywhere}aside{margin:18px 0;background:#e8f6f3;border-radius:12px;padding:13px 17px;color:#175950;font-size:15px}figure{margin:18px 0;text-align:center}img{max-width:100%;border-radius:13px;box-shadow:0 2px 15px #354b6921}figcaption{font-size:13px;color:#52708e}footer{display:flex;justify-content:flex-end}footer a{background:#1e578c;color:white;padding:8px 18px;border-radius:11px;text-decoration:none}kbd{font:600 .92em "Segoe UI";display:inline-block;background:#f6f8fc;border:1px solid #b5c7db;border-bottom-width:2px;border-radius:5px;padding:0 5px}table{border-collapse:collapse}td{padding:11px 8px;border-bottom:1px solid #dbe5f0;vertical-align:top}td:first-child{width:30%;font-weight:600}tr:first-child{color:#1c5486;background:#f0f5fb;font-weight:600}
+@media(max-width:760px){body>div{padding:0 12px}header{padding:18px 4px}main{display:block}nav{position:static;display:grid;grid-template-columns:1fr 1fr;margin-bottom:15px}nav a{font-size:14px;padding:6px}section{padding:19px 17px}h1,h2{font-size:22px}body{font-size:15px}}@media print{nav,footer{display:none}main{display:block}}
+</style><div id="top"><header><b>星流　<span>6.8.8</span></b><span>Windows x64　/　使用指南</span></header><main><nav><a href="#s1"><i>01</i>下载与解压</a><a href="#s2"><i>02</i>打开星流</a><a href="#s3"><i>03</i>登录主账号</a><a href="#s4"><i>04</i>添加与切换</a><a href="#s5"><i>05</i>额度与壁纸</a><a href="#s6"><i>06</i>退出后台</a><a href="#s7"><i>07</i>升级与回退</a><a href="#s8"><i>08</i>排查问题</a><a href="docs/wallpapers.html">壁纸来源 ↗</a><a href="docs/install-ai.md">给 Codex 的说明 ↗</a></nav><article><section id="s1"><small>第 1 步　/　8</small><h2>先下载、解压</h2><p>如果你已经解压了 Windows 包，可直接看<a href="#s2">如何启动</a>。看到官方登录页请看<a href="#s3">登录方法</a>。星流不会在教程里收集密码。</p><ol>
+<li>去仓库首页，点「下载 Windows x64 版」。下载后按 Ctrl+J 找到文件，点文件夹图标打开所在目录。</li>
+<li>文件名应该以 windows-x64.zip 结束。带 source 字样的是源码包，里面没有可直接使用的主程序。</li>
+<li>右键 ZIP，点「全部解压」，选一个以后不随意移动的空文件夹，例如「文档」里的「星流 6.8.8」。完成后打开解压出来的文件夹。不要在 ZIP 里面直接运行。</li>
+<li>确认看到了 GPTLinkDesk.exe、WallpaperConsole.exe、开始使用.html 和 docs。Windows 可能隐藏扩展名，以文件类型为准。文件不齐时重新完整解压。</li>
+<li>这是未签名软件。只从可信来源下载，运行前核对校验值并在本机扫描。安全软件拦截时暂停，别关掉防护、加白名单或用管理员身份强行运行。</li>
+</ol><aside>打开文件夹能看到主程序、壁纸助手、开始使用.html 和 docs。</aside><footer><a href="#s2">下一步　打开星流 →</a></footer></section><section id="s2"><small>第 2 步　/　8</small><h2>第一次打开</h2><ul>
+<li>双击 GPTLinkDesk.exe。想先看图解，可以自己打开「开始使用.html」。用 AI 安装时，让助手读 docs/install-ai.md，并用 --install 启动一次。登录指引不会遮挡官方登录页。</li>
+<li>主入口会自动创建本机的第一个独立档案，打开官方客户端。已经用过公开版的人会沿用原档案。不会复制默认客户端的登录，所以平常登录过也可能需要再登录一次。</li>
+<li>看到官方登录页或聊天窗口就对了。没有单独的星流账号注册。不要点 WallpaperConsole.exe，它只负责可选的壁纸联动。</li>
+</ul><figure><img src="docs/inside.png" alt="内置顶栏和星流账号面板"><figcaption>内置顶栏和星流账号面板</figcaption></figure><aside>看到官方客户端的登录页或对话页，说明启动成功。</aside><footer><a href="#s3">下一步　登录主账号 →</a></footer></section><section id="s3"><small>第 3 步　/　8</small><h2>登录第一个账号</h2><aside>登录顺序　　官方客户端 → 浏览器核对身份 → 完成验证 → 返回客户端。以下为文字指引，没有登录输入框。</aside><ol>
+<li>在官方客户端找「登录」「Log in」「Sign in」或「Continue with ChatGPT」。版本不同，文字可能变化。已有账号请选登录。</li>
+<li>如果跳转到浏览器，检查是不是自己发起的登录。只在官方页面或自己信任的登录服务里操作。星流教程不会要求输入任何密码。</li>
+<li>以前用 Google、Apple 或 Microsoft 登录，就选原来的按钮，再选同一个账号。使用 Apple 隐藏邮箱时也用原来的 Apple 账号。</li>
+<li>如果平时用邮箱登录，填原邮箱，按照官方页面提示输入密码或一次性验证码。有额外验证时在自己的验证器、邮箱或手机上完成。不要把验证码、密码、登录链接或浏览器凭据发给 AI。</li>
+<li>如果出现组织或工作区选择，选择你有权使用的那一个。确认页面显示的账号正确后再继续。系统问是否打开应用时，确认是刚才发起的官方客户端请求后再打开。</li>
+<li>见到成功提示后切回客户端。还有首次使用步骤就按官方提示完成，进入能输入消息的页面。无需为了触发教程发送消息。只有在你信任文件夹时才授权访问。</li>
+<li>看顶栏有无「1 号」和「星流」。窄窗口可能把入口放在右下角。点击「星流」能看到当前档案和「＋ 添加账号」，说明已接入。请在官方客户端的账户菜单核对邮箱和工作区，星流编号本身不代表登录身份。</li>
+</ol><figure><img src="docs/first-profile.png" alt="首次只有一个独立档案"><figcaption>首次只有一个独立档案</figcaption></figure><aside>看到星流顶栏，点开可见当前档案。</aside><footer><a href="#s4">下一步　添加与切换 →</a></footer></section><section id="s4"><small>第 4 步　/　8</small><h2>添加第二个账号，来回切换</h2><ol>
+<li>只有一个账号可以跳过。点「星流 → 账号 → ＋ 添加账号」一次，等新窗口出现。创建的是另一个本地档案，不会替你注册官方账号。</li>
+<li>在新窗口重新走登录步骤。浏览器若显示第一位用户，先别点继续。找「使用其他账号」或「切换账号」，选择第二个身份。</li>
+<li>如果无法选择，取消这次登录，切到浏览器里属于第二个账号的浏览器档案，再从星流的 2 号窗口重新发起。不要复制登录回调地址。已经登错了，只在错误的那个客户端档案里退出登录，再登录正确账号。</li>
+<li>回到 2 号，先在官方账户菜单确认身份，再点顶部的「1 号」切回。也可以点星流，在目标账号旁按「切换」或「启动」。如果暂时没切过来，先检查目标窗口是否还停在登录页，不要重复添加。</li>
+<li>账号多时顶栏可能折叠，完整名单在「星流 → 账号」。每个档案独立登录，最多 24 个。切换不会搬运聊天和草稿。</li>
+</ol><figure><img src="docs/tour.png" alt="新手指引指出添加位置"><figcaption>新手指引指出添加位置</figcaption></figure><figure><img src="docs/switch.png" alt="多账号面板，演示数字均为模拟数据"><figcaption>多账号面板，演示数字均为模拟数据</figcaption></figure><aside>分别回到两个账号，身份正确，原窗口和草稿仍在。</aside><footer><a href="#s5">下一步　额度与壁纸 →</a></footer></section><section id="s5"><small>第 5 步　/　8</small><h2>查看额度、设置壁纸</h2><ul>
+<li>「星流 → 设置 → 开启本地额度」需要你亲自确认。它会读取各公开版档案的近期本地日志，用于显示可用的额度快照。默认关闭。「无有效快照」不表示已用完。先确认官方客户端能正常使用，产生用量后点账号页刷新。</li>
+<li>「外观 → 壁纸库」可以直接用三张内置背景。「外观 → 导入本地壁纸」可以添加自己有权使用的图片或视频。最多 16 项，跳过同名文件。等约 12 秒再打开壁纸库。详情见<a href="docs/wallpaper.md">壁纸指南</a>。</li>
+<li>想重看操作，点「星流 → 设置 → 新手教程」。切换账号会保留原窗口，不会自动关掉任务。不同账号不会自动共享聊天或复制技能。改名和同步属于<a href="docs/sync.md">可选的高级操作</a>。日常使用无需单独打开管理工具。</li>
+</ul><p><a href="docs/wallpapers.html">打开 20 项壁纸的原作清单</a></p><figure><img src="docs/import-688.png" alt="外观页可以直接导入"><figcaption>外观页可以直接导入</figcaption></figure><figure><img src="docs/settings-688.png" alt="设置页的教程和用量开关"><figcaption>设置页的教程和用量开关</figcaption></figure><aside>图片或视频出现在壁纸库。额度可不开启。</aside><footer><a href="#s6">下一步　退出后台 →</a></footer></section><section id="s6"><small>第 6 步　/　8</small><h2>退出后台，先把那个账号打开</h2><ol>
+<li>点顶栏编号切到要退出的账号。如果已经点了 ×，先从星流重新打开那个账号。所有窗口都关了就先双击 GPTLinkDesk.exe，再切回目标编号。</li>
+<li>确认高亮编号是目标账号。检查这个账号的其他窗口，保存草稿，等运行中的任务结束。应用退出可能同时关掉这个档案的多个窗口。</li>
+<li>点击目标客户端的空白处，让它获得焦点。按住 Ctrl 不放，按一下字母 Q，然后两个键都松开。有提示时确认退出。不要在浏览器或终端里按这个组合键。</li>
+<li>如果另有账号开着，点「星流 → 资源」，等列表刷新，看目标号是否显示「未运行」。如果仍在后台，再次打开目标号，试「文件 → 退出」。菜单名称可能显示退出 ChatGPT 或退出 Codex。多个账号要逐个处理。</li>
+<li>点 × 可能只把窗口藏起来。「常驻」是资源保护选项，不能保证关闭进程。<kbd>Ctrl</kbd> + <kbd>Q</kbd> 用来退出客户端，不等于退出登录、移除档案或删除数据。</li>
+</ol><figure><img src="docs/quit.png" alt="先打开目标窗口，再按 Ctrl+Q"><figcaption>先打开目标窗口，再按 Ctrl+Q</figcaption></figure><aside>切到其他账号的资源页，确认目标显示「未运行」。</aside><footer><a href="#s7">下一步　升级与回退 →</a></footer></section><section id="s7"><small>第 7 步　/　8</small><h2>升级与旧快捷方式</h2><ol>
+<li>保存工作，逐个打开旧版账号，按 <kbd>Ctrl</kbd> + <kbd>Q</kbd>。旧的独立工作台也要关闭。看到「等待切换」时，不要反复双击。</li>
+<li>把新版解压到新文件夹。不复制旧版程序、用户数据或登录文件。公开版会在本机原位置查找已有的独立档案。</li>
+<li>从新文件夹双击 GPTLinkDesk.exe。确认顶栏「星流」打开的是内置账号页。要做桌面入口，请右键新版主程序，在「显示更多选项 → 发送到」里选「桌面快捷方式」。不要把启动参数 --install 加进日常快捷方式。</li>
+<li>如果点旧图标仍出现外置工作台，右键查看属性，核对目标文件夹。任务栏上旧的固定图标也可能仍指向原版。先从新目录验证，再自行调整固定项。</li>
+</ol><aside>再次双击新入口直接进入客户端。</aside><footer><a href="#s8">下一步　排查问题 →</a></footer></section><section id="s8"><small>第 8 步　/　8</small><h2>常见问题</h2><table>
+<tr><td>现象</td><td>先做什么</td></tr>
+<tr><td>提示没有兼容客户端</td><td>按<a target="_blank" rel="noreferrer noopener" href="https://developers.openai.com/codex/app/windows/">官方 Windows 指南</a>安装或更新桌面版。需系统能识别兼容的 OpenAI.Codex 应用包</td></tr>
+<tr><td>打开了旧外置工作台</td><td>检查是不是旧版快捷方式。先保存工作，关闭旧工作台，对旧窗口逐个 <kbd>Ctrl</kbd> + <kbd>Q</kbd>，然后双击新文件夹里的 GPTLinkDesk.exe</td></tr>
+<tr><td>登录成功却没有顶栏</td><td>登录页不显示星流。先进入可输入的对话页，检查右下角。还没有时，退出该档案，改用新目录里的 GPTLinkDesk.exe 打开</td></tr>
+<tr><td>账号看起来相同</td><td>分别核对两边官方账户菜单，浏览器可能自动选择了上次身份。不要删档案排查</td></tr>
+<tr><td>新手引导没出现</td><td>已经完成或跳过时不会每次弹出。可在「星流 → 设置」重看，或在解压目录打开「开始使用.html」</td></tr>
+<tr><td>账号切换没反应</td><td>先确认新账号已经登录，再从星流面板点目标号。不要强制结束仍有工作进行的进程</td></tr>
+<tr><td>同步技能失败</td><td>先检查本机 Defender 是否可用。程序不会在扫描失败时启用技能，资料同步不会自动执行</td></tr>
+<tr><td>要换回旧版</td><td>按第 6 节逐个退出，保留档案目录，打开原版本。不要混用不同版本的 EXE 和壁纸助手</td></tr>
+</table><aside>排查仍失败，请只提供版本、现象和遮挡个人信息的截图。</aside><footer><a href="#top">回到开头 →</a></footer></section><section><h2>本版更新与验证范围</h2><p>星流默认进入官方客户端。首次登录后显示教程，账号、切换、资源、额度和壁纸都可在内置面板操作。宽屏自动调整对话和输入框位置。升级保留公开版档案。</p><p>本指南采用模拟账号和程序生成的背景。软件未签名，构建机未完成杀毒扫描。已验证模拟交互，未使用真实账户做联网登录验证。</p><a href="CHANGELOG.md">更新记录</a>　<a href="PRIVACY.md">隐私说明</a>　<a href="https://help.openai.com/en/articles/7426629-why-cant-i-log-in-to-chatgpt" rel="noreferrer">官方登录帮助</a></section></article></main></div></html>

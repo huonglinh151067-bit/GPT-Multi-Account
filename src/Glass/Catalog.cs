@@ -41,7 +41,7 @@ internal sealed class QuotaModel {
    finally{lock(gate)busy=false;}
   });
  }
- internal string Json(int n,string message,int[] signals,int switching,object resources){
+ internal string Json(int n,string message,int[] signals,int switching,object resources,string guide=""){
    var prefs=Catalog.Load();
    var accounts=new List<object>();
    long now=Usage.Now;
@@ -58,6 +58,6 @@ internal sealed class QuotaModel {
         status=!prefs.ReadUsage?"本地额度未开启":remaining==null?"无有效快照":"本机快照",
         detail=u==null?"":u.Time.LocalDateTime.ToString("MM/dd HH:mm")});
    }
-   return new JavaScriptSerializer().Serialize(new{current=n,accounts,signals,switching,message,resources});
+   return new JavaScriptSerializer().Serialize(new{current=n,accounts,signals,switching,message,resources,guide,readUsage=prefs.ReadUsage});
  }
 }

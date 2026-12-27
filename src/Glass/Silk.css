@@ -472,17 +472,36 @@ html[data-flow-wall][data-silk-tone][data-codex-window-type=electron] [data-app-
  --bay-inset:clamp(8px,1.25vw,24px);
  --bay-margin:clamp(5px,0.7vw,14px);
  --bay-divider:#49759930;
+ --sf-card-x:clamp(13px,1.15vw,19px);
+ --sf-card-y:clamp(13px,.98vw,17px);
+ --sf-radius:18px;
  & main[data-sf-wide]{
   & [data-sf-lane],& [data-thread-scroll-footer]:not([data-sf-lane] *){
    box-sizing:border-box!important;
    padding-inline-end:var(--sf-reserve)!important
   }
   & > [data-codex-composer-root]:not([data-sf-lane]){
-   width:736px!important;max-width:calc(100% - 48px)!important;
+   width:var(--sf-column,736px)!important;max-width:calc(100% - 48px)!important;
    margin-inline:var(--sf-left) auto!important
   }
   & :is([data-sf-lane],[data-thread-scroll-footer]) [class~="max-w-(--thread-body-max-width)"]{
    --thread-content-max-width:46rem!important
+  }
+ }
+ /* In a native thread the header, transcript and footer can each declare
+    a responsive width. Coordinate the active transcript and its footer only. */
+ & main[data-sf-wide][data-sf-expanded]{
+  & :is([data-sf-lane],[data-thread-scroll-footer]) :is([class~="max-w-(--thread-body-max-width)"],[data-thread-user-message-navigation-content],[data-pip-obstacle="thread-footer"]){
+   --thread-content-responsive-max-width:var(--sf-column)!important;
+   --thread-content-max-width:var(--sf-column)!important;
+   --thread-body-max-width:calc(var(--sf-column) + 2 * var(--thread-body-inline-padding,var(--padding-toolbar,24px)))!important;
+   max-width:var(--thread-body-max-width)!important
+  }
+  & [data-thread-scroll-footer] [data-pip-obstacle="thread-footer"] [data-codex-composer-root]{
+   max-width:100%!important
+  }
+  & > [data-sf-lane] > [data-turn-key]:not([data-virtualized-turn],[style*="position: absolute"]){
+   width:var(--sf-column)!important;max-width:calc(100% - 48px)!important;margin-inline:auto!important
   }
  }
  & [data-app-action-sidebar-thread-row]:is([data-app-action-sidebar-thread-active=true],[data-app-action-sidebar-thread-selected=true]){
@@ -516,9 +535,9 @@ html[data-flow-wall][data-silk-tone][data-codex-window-type=electron] [data-app-
   & > .flow-reflect53{background:#e4effe;opacity:1}
   & > .flow-reflect53 canvas{filter:blur(6px) saturate(1.08)}
   & > .flow-reflect53::after{
-   inset:var(--bay-margin) 1px var(--bay-margin) var(--bay-margin);
+   inset:6px 3px 6px 5px;
    border-radius:25px;box-shadow:var(--bay-glass);
-   background:linear-gradient(152deg,#f7feffcf,#edf1ffcc 42%,#e6f0ffc9),var(--bay-fill)!important;
+   background:linear-gradient(152deg,#f7fbffde,#ecf4ffda 42%,#e6f0ffd2),var(--bay-fill)!important;
    backdrop-filter:var(--bay-control)
   }
  }
@@ -624,34 +643,59 @@ html[data-flow-wall][data-silk-tone][data-codex-window-type=electron] [data-app-
   }
   & :is([data-local-conversation-final-assistant=true],[data-final-response=true])::before{content:none!important}
  }
- /* A virtual activity window is a sizing element. It may contain a final
-    answer, a user attachment, a placeholder, or several changing rows.
-    Never paint the sizing element underneath the answer. */
+ /* A virtual activity window may contain a final answer, a user attachment, a placeholder, or several changing rows. Keep one surface per message. */
  & [data-sf-lane] :is([data-turn-activity-window],[data-turn-transcript],[data-talvt-turn-state]) :is([data-local-conversation-final-assistant=true],[data-final-response=true]):not([data-final-response] *,[data-local-conversation-final-assistant=true] *){
-  box-sizing:border-box;padding-inline:clamp(10px,1.05vw,18px)!important;max-width:100%;
+  box-sizing:border-box;padding-inline:var(--sf-card-x)!important;max-width:100%;
+  /* Account for the native separator, which otherwise adds space at the top only. */
+  &:not([data-open=false],[data-closing],[hidden]):not([data-talvt-turn-state="in_progress"] *){
+   padding-block:var(--sf-card-y) calc(var(--sf-card-y) - 1px)!important;
+   &:has(> [class^="gap-"]:first-child:not([hidden])){padding-block-start:5px!important}
+   & > :first-child:not([class^="gap-"]),& [data-markdown-text-style="assistant-message"] > :first-child{margin-block-start:0}
+   & > :last-child,& [data-markdown-text-style="assistant-message"] > :last-child{margin-block-end:0}
+  }
   &::before{
-   inset:2px 0!important;border-radius:18px!important;
+   inset:1px 0!important;border-radius:var(--sf-radius)!important;
    box-shadow:inset 0 0 0 1px #ffffffac,inset 0 1px #fff9!important
   }
  }
- & [data-sf-lane] :is([data-turn-activity-window],[data-turn-transcript],[data-talvt-turn-state]) :is([data-local-conversation-final-assistant=true],[data-final-response=true]):not([data-final-response] *,[data-local-conversation-final-assistant=true] *):has(>p:only-child){padding-block:11px}
  & [data-sf-lane] [data-turn-activity-window][data-open=true]:not(:empty):not(:has([data-local-conversation-final-assistant=true],[data-final-response],[data-user-message-bubble],[data-thread-navigation-content=attachment],[data-turn-activity-window])):not([data-talvt-turn-state=in_progress] *,[data-final-response] *,[data-local-conversation-final-assistant=true] *){
-  box-sizing:border-box;padding-inline:clamp(10px,1.05vw,18px)!important;
-  border-block:2px solid transparent;
-  background:linear-gradient(115deg,#f6fbfff0,#f0f5ffdf) padding-box!important;
-  border-radius:14px;box-shadow:inset 0 0 0 1px #ffffffa8!important;
+  box-sizing:border-box;padding-inline:var(--sf-card-x)!important;
+  border-block:3px solid transparent;
+  &:not([style*="height:"]):not([data-turn-activity-spacer=true]){
+   padding-block:10px;
+   &:has(> [data-open=true]:first-child > [class^="gap-"]:first-child),
+   &:has(> [data-turn-response]:first-child > [class^="gap-"]:first-child){padding-block-start:1px}
+   &:has(> [data-turn-response=label]:only-child),
+   &:has(> [data-activity-disclosure]:only-child){padding-block:5px}
+  }
+  background:linear-gradient(125deg,#f9fcffe8,#edf5ffe0 65%,#eef3ffdf) padding-box!important;
+  border-radius:var(--sf-radius);box-shadow:inset 0 0 0 1px #ffffffb5!important;
   color:var(--day-fg);--color-text-secondary:#374f66;
  }
  /* Commentary may arrive outside the activity window, before a turn state
     exists. A leaf gets a single inset surface, even inside a mixed window. */
  & [data-sf-lane] :is([data-turn-response],[data-live-response-surface],[data-thinking=true],[data-markdown-text-style="assistant-message"],[data-transcript-key]):not([data-local-conversation-final-assistant=true],[data-final-response],[data-user-message-bubble],[data-talvt-turn-state=in_progress] *,[data-final-response] *,[data-local-conversation-final-assistant=true] *,[data-user-message-bubble] *,[data-thread-navigation-content=attachment] *,[hidden],[aria-hidden=true]):not(:has([data-turn-response],[data-live-response-surface],[data-markdown-text-style="assistant-message"],[data-transcript-key],[data-local-conversation-final-assistant=true],[data-user-message-bubble],[data-thread-navigation-content=attachment],[data-turn-activity-window])):not([data-turn-activity-window][data-open=true]:not(:has([data-local-conversation-final-assistant=true],[data-final-response],[data-user-message-bubble],[data-thread-navigation-content=attachment],[data-turn-activity-window])) *){
-  box-sizing:border-box;padding-inline:clamp(10px,1.05vw,18px)!important;padding-block:6px;border-block:2px solid transparent;
-  background:linear-gradient(115deg,#f6fbffeb,#eff6ffdb) padding-box;border-radius:14px;
+  box-sizing:border-box;padding-inline:var(--sf-card-x)!important;padding-block:10px;border-block:3px solid transparent;
+  background:linear-gradient(120deg,#f8fcffe8,#edf5ffe0) padding-box;border-radius:var(--sf-radius);
   box-shadow:inset 0 0 0 1px #ffffff99;color:var(--day-fg);--color-text-secondary:#374f66;
   -webkit-box-decoration-break:clone;box-decoration-break:clone
  }
+ & [data-sf-lane] [data-turn-activity-window][data-open=true]:not([style*="height:"]):not([data-turn-activity-spacer=true]):not([data-talvt-turn-state="in_progress"] *):not(:has([aria-expanded=true],[data-turn-response=answer],[data-user-message-bubble],[data-turn-activity-window],[data-local-conversation-final-assistant=true])){
+  &:has(> [data-turn-response=label]:only-child),
+  &:has(> [data-activity-disclosure][aria-expanded=false]:only-child),
+  &:has(> [data-activity-disclosure][aria-expanded=false]+[hidden]:last-child){
+   width:fit-content;max-width:100%;align-self:flex-start;
+   padding-inline:13px!important;padding-block:4px;border-radius:19px;
+   background:linear-gradient(110deg,#f4faffdc,#eaf2ffd9) padding-box!important;
+   font-size:.92em;color:#32546f;
+   & > [data-thinking=true]{padding-block:3px!important}
+   & > [data-activity-disclosure]{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  }
+ }
  & [data-sf-lane] [data-turn-transcript] [data-turn-disclosure-button]{
-  border-radius:10px!important;padding-inline:8px;box-shadow:none!important;background:#f0f7ffe0!important
+  border-radius:12px!important;padding:3px 10px!important;min-height:25px;
+  color:#335572!important;font-size:12px;line-height:1.45;
+  box-shadow:inset 0 0 0 1px #ffffff90!important;background:#f1f7ffde!important
  }
  & [data-turn-disclosure-button]{cursor:pointer}
  & [data-turn-disclosure-button]:focus-visible{outline:2px solid #2269a8;outline-offset:3px}
@@ -661,6 +705,69 @@ html[data-flow-wall][data-silk-tone][data-codex-window-type=electron] [data-app-
  }
  & [data-codex-composer-root] :is([data-composer-leading-controls],[data-composer-trailing-controls],[data-composer-utility-bar-scroll-area]) button:focus-visible{
   outline:2px solid #21639e;outline-offset:1px
+ }
+}
+}
+
+/* 6.8.7: support mixed content and dynamic rows without changing virtual
+   row pitch or intercepting clicks. */
+@media screen and (forced-colors:none){
+:root[data-silk-tone=light]{
+ & :is([data-app-shell-leading-sidebar],[data-sidebar-navigation-root]){
+  & [data-app-action-sidebar-thread-row]{
+   --sf-title-weight:450;--sf-title-color:#243b52;
+   line-height:1.4;
+   & :is([data-app-action-sidebar-thread-title],[data-thread-title]){
+    min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+    color:var(--sf-title-color)!important;font-weight:var(--sf-title-weight)!important;translate:none!important
+   }
+   & time{flex-shrink:0;font-weight:400;font-size:11.5px;color:#48617a!important}
+   &:hover{--sf-title-color:#103f72;background:#f2f8ffc9!important;box-shadow:inset 0 0 0 1px #6d99c64a!important}
+   &:is([data-app-action-sidebar-thread-active=true],[data-app-action-sidebar-thread-selected=true]){
+    --sf-title-weight:650;--sf-title-color:#123f70;
+    background:linear-gradient(105deg,#d4eaff,#f1f7ff)!important;
+    box-shadow:inset 3px 0 #3378b7,inset 0 0 0 1px #90b8df7a,0 1px 4px #1b365110!important
+   }
+   &:focus-visible{outline:2px solid #27639e!important;outline-offset:-2px}
+  }
+  & [data-app-action-sidebar-section-toggle]{letter-spacing:.02em;color:#34536e!important}
+ }
+ & main[data-app-shell-main-surface=default]{
+  & [data-sf-lane] [data-turn-transcript]{
+   & [data-turn-section=disclosure]:not([hidden],[aria-hidden=true],[data-open=false]){padding-block:2px 7px}
+   & [data-turn-disclosure-button][aria-expanded=true]{background:#ddedff!important;color:#174f85!important}
+   & [data-turn-activity-window][data-open=true] [data-activity-disclosure]:focus-visible{outline:2px solid #21649d;outline-offset:-2px}
+   & [data-thread-navigation-content=attachment]{
+    padding-block:4px 6px;scrollbar-width:thin;overscroll-behavior-x:contain;
+    & img{border-radius:11px;box-shadow:0 0 0 1px #fff9,0 2px 6px #172c4a29}
+    & :is(button,a):focus-visible{outline:2px solid #275e94;outline-offset:-2px}
+    & :is(button,a):hover img{box-shadow:0 0 0 2px #5087bf,0 2px 6px #10233033}
+   }
+   & [data-message-timestamp]{color:#274661!important;text-shadow:0 1px 3px white,0 0 7px #fffd}
+   & [data-thread-navigation-content=attachment] ~ :is([data-turn-activity-window],[data-turn-response=answer]){margin-block-start:8px}
+   & :is([data-user-message-bubble],[data-thread-navigation-content=attachment])+:is([data-turn-response],[data-transcript-key]):not([hidden],[data-open=false]){margin-block-start:10px}
+   & [data-open=false][data-turn-response]{padding-block:0!important;border-block-width:0!important;margin-block:0!important}
+  }
+  & [data-sf-lane] :is([data-local-conversation-final-assistant=true],[data-turn-response=answer],[data-final-response=true]){
+   & :is(p,li):not(pre *){line-height:1.73}
+   & :is(p,ul,ol)+:is(ul,ol,p){margin-block-start:.65em}
+   & :is(p,ul,ol):last-child{margin-block-end:0}
+   & :is(a[href],[role=link]):not(pre *,[role=button],[aria-disabled=true]){
+    color:#145997!important;text-underline-offset:3px;text-decoration-thickness:1px;
+    &:hover{color:#063e7b!important;text-decoration:underline}
+    &:focus-visible{outline:2px solid #21649d;outline-offset:2px;border-radius:3px}
+   }
+   & button:not([disabled]):focus-visible{outline:2px solid #27639e;outline-offset:1px}
+  }
+  & [data-summary-panel-variant] [data-summary-row]{
+   min-inline-size:0;max-inline-size:100%;box-sizing:border-box;
+   &:is(button,a):not([aria-current=true]){border-radius:10px;box-shadow:none;background-color:#ffffff70}
+   &:is(button,a):hover{background-color:#edf6ff!important}
+   & :is(img,svg){flex-shrink:0}
+   & > span:not(:has(button,input,textarea,svg)){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   &:focus-visible{outline:2px solid #2868ac;outline-offset:-2px}
+  }
+  & [data-composer-input] :is([aria-placeholder],[data-placeholder]):empty::before{color:#506981!important;-webkit-text-fill-color:#506981!important}
  }
 }
 }

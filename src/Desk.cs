@@ -18,7 +18,7 @@ using Path=System.IO.Path;
 using Shape=System.Windows.Shapes.Path;
 using System.Reflection;
 [assembly:AssemblyTitle("GPT多账号联动")]
-[assembly:AssemblyVersion("6.8.6.0")]
+[assembly:AssemblyVersion("6.8.8.0")]
 
 namespace LinkDesk {
     public partial class Desk : Window {
@@ -125,7 +125,7 @@ namespace LinkDesk {
             DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
             var brand=Put(header,Stack());brand.HorizontalAlignment=HorizontalAlignment.Left;brand.VerticalAlignment=VerticalAlignment.Center;
             Put(brand,Text(Brand,23,ink,true));
-            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.8.6",12,dim)).Margin=M(1,5);
+            Put(brand,Text(demo?"预览模式   /   全部为模拟数据":"CODEX    /    流光    6.8.8",12,dim)).Margin=M(1,5);
             var wave=Put(header,Wave(258,64,true));wave.Margin=M(0,0,36);
             var actions=Right(header,Stack(true));
             Put(actions,Btn(cfg.Pin?"已置顶":"置顶",()=>{cfg.Pin=!cfg.Pin;Save();Draw();},"保持窗口在前",B(cfg.Pin?wash:baseColor))).Width=60;
@@ -257,7 +257,7 @@ namespace LinkDesk {
             var files=Put(panel,Stack(true));
             Put(files,Pill("导入本地壁纸",ImportWallpaper,true,145));
             Put(files,Pill("壁纸来源",ShowSources,false,120)).Margin=new Thickness(10,0,0,0);
-            var note=Put(panel,Text("内置流光在下次打开账号时生效。壁纸可用本地图片、视频或 Wallpaper Engine。开启本地额度会读取档案内的近期会话日志。",12,dim));
+            var note=Put(panel,Text("从主入口启动时会自动启用内置星流。壁纸可用本地图片、视频或 Wallpaper Engine。开启本地额度会读取档案内的近期会话日志。",12,dim));
             note.TextWrapping=TextWrapping.Wrap;note.Margin=M(2,5);
         }
         void ShowSources(){
@@ -404,9 +404,14 @@ namespace LinkDesk {
             if(args.Length==2&&args[0]=="--board"){
                 int id;if(Int32.TryParse(args[1],out id))Environment.ExitCode=global::Board.StartBoard(id);return;
             }
+            if(args.Length==0||(args.Length==1&&args[0]=="--install")){
+                Environment.ExitCode=global::Integrated.Start(args.Length!=0);return;
+            }
+            if(args.Length==1&&args[0]=="--guide"){Environment.ExitCode=global::Integrated.Help()?0:1;return;}
             bool preview=args.Length==1 && args[0]=="--demo";
+            if(!preview && (args.Length!=1||args[0]!="--manage")){Environment.ExitCode=2;return;}
             bool first;
-            using(var mutex=new Mutex(true,@"Local\GPTLinkDesk1"+(preview?"Demo":"Main"),out first)){
+            using(var mutex=new Mutex(true,preview?@"Local\GPTLinkDesk1Demo":global::Integrated.ManagerKey,out first)){
                 if(!first){MessageBox.Show("工作台已运行，请在任务栏打开。",Brand);return;}
                 try{
                     var app=new Application();app.Run(new Desk(preview));
